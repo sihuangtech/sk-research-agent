@@ -1,3 +1,4 @@
+mod data_dir;
 mod localization;
 #[cfg(target_os = "macos")]
 mod mac_menu;
@@ -120,9 +121,10 @@ pub fn run() {
             let address = listener.local_addr()?;
             drop(listener);
             let token = Uuid::new_v4().simple().to_string();
-            let data_dir = env::var_os("AGENTIC_DATA_DIR")
-                .map(PathBuf::from)
-                .unwrap_or(app.path().app_data_dir()?);
+            let data_dir = match env::var_os("AGENTIC_DATA_DIR") {
+                Some(explicit) => PathBuf::from(explicit),
+                None => data_dir::for_install(app.path().app_data_dir()?)?,
+            };
             fs::create_dir_all(&data_dir)?;
             let bundled_runtime = app.path().resource_dir()?.join("runtime");
             let runtime = if bundled_runtime.join("dist/service/main.js").is_file() {

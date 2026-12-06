@@ -8,7 +8,7 @@ import { fixture } from './helpers.js';
 
 test('desktop, frontend, service and package versions agree', async () => {
   assert.equal(tauri.productName, 'Second Moon');
-  assert.equal(tauri.identifier, 'cn.skstudio.agenticresearch');
+  assert.equal(tauri.identifier, 'cn.skstudio.researchagent.desktop');
   assert.equal(frontend.version, packageInfo.version);
   assert.equal(tauri.version, packageInfo.version);
   const cargo = await readFile(new URL('../../src-tauri/Cargo.toml', import.meta.url), 'utf8');

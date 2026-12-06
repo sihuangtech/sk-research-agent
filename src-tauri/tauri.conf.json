@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Second Moon",
   "version": "0.12.0",
-  "identifier": "cn.skstudio.agenticresearch",
+  "identifier": "cn.skstudio.researchagent.desktop",
   "build": {
     "frontendDist": "../frontend/dist",
     "devUrl": "http://127.0.0.1:5173",

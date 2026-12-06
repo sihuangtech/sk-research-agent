@@ -1,5 +1,7 @@
 # Desktop distribution
 
+The desktop bundle identifier is `cn.skstudio.researchagent.desktop`. Fresh installs use its app-data directory. If only the previous `cn.skstudio.agenticresearch` profile contains a research database, the local service continues using that profile in place (session paths may be absolute). An explicit `AGENTIC_DATA_DIR` always wins. The OS keychain service is unchanged; system permissions and WebView preferences may need to be set again.
+
 Second Moon has a local desktop service, not a hosted user-account backend. Never replace its authenticated loopback origin with a public URL. Provider OAuth is an upstream SDK flow, not a Second Moon device session. The browser development UI is not an independently deployed website.
 
 - Preview on macOS: `npm run desktop:preview`. Never distribute this debug bundle.
