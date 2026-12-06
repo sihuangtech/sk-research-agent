@@ -31,7 +31,15 @@ secondmoon stages             # List stages without making a model request.
 
 If an older command with the same name takes precedence, leave it in place and call this installation explicitly, for example `& 'D:\Apps\Second Moon\cli\secondmoon.exe' --help`. Substitute the actual folder you selected. A manually copied folder is not registered on PATH; keep the whole installation together rather than copying just the launcher. Uninstall removes only the PATH entry added by setup.
 
+## Install on Linux
+
+Install the native package for your distribution (DEB, RPM, or Arch package). The package manager installs `/usr/bin/secondmoon` alongside the bundled runtime. From any directory, run `secondmoon stages`. Neither a GUI launch, a separate Node installation nor a shell profile change is needed. Uninstalling the package removes its command.
+
+An AppImage is portable: downloading it does not register a system command. Run the executable by path, for example `./Second-Moon.AppImage --cli stages` (substitute the actual filename). For a plain `secondmoon` command immediately after installation, choose the native package.
+
 ## Connect a model
+
+In a terminal, type **`secondmoon`** with no arguments to enter the interactive research prompt. It stays open until you type `/exit` or press Ctrl+D. Start with `/help` or `/stages`; neither starts a model call. Use `/project <directory>` and `/use <connection UUID>` to choose the workspace and model connection, then type a research question. The prompt asks before sending it. Follow-up questions stay in the same session; `/sessions` and `/resume <session UUID>` let you continue a previous one. In scripts or redirected input, use explicit subcommands; with no arguments the CLI prints help and exits.
 
 Run `secondmoon catalog` to see the available presets. Choose a **connection method**, not just a brand: a subscription, a plan-specific API key, prepaid credits, and a metered API account can have different allowances. Second Moon does not silently switch from one to another.
 
@@ -49,7 +57,7 @@ Keys are stored through the operating system’s credential store. For scripted 
 
 Use an existing project directory containing material you are allowed to work with. Replace the connection UUID with one from `secondmoon providers`. These examples stop after the plan so you can review the proposed experiment before it runs.
 
-**macOS Terminal (zsh or bash):**
+**Linux or macOS terminal (bash or zsh):**
 
 ```sh
 PROJECT='/absolute/path/to/my-study'

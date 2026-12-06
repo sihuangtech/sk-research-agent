@@ -4,11 +4,13 @@ import { realpath } from 'node:fs/promises';
 import { client } from './research-cli/client.mjs';
 import { audit, auditMarkdown, manuscript, saveManuscript } from './research-cli/evidence.mjs';
 import { connect, login } from './research-cli/providers.mjs';
-import { safeText } from './research-cli/terminal.mjs';
+import { interactive, safeText } from './research-cli/terminal.mjs';
+import { interactiveResearch } from './research-cli/interactive.mjs';
 import { pipeline, stageRange, checkFinal } from './research-cli/pipeline.mjs';
 import { getStage, runStage, stagesList, stopSession, uuid } from './research-cli/workflow.mjs';
 
 const help = `第二月亮 — 本地科研 CLI
+  secondmoon                                打开交互研究终端（需要 TTY）
   secondmoon stages                         查看选题到论文的六个阶段（离线）
   secondmoon catalog | providers            查看接入预设或本资料库已保存的连接
   secondmoon connect --preset ID [--name 名称] [--model 模型ID]
@@ -82,6 +84,7 @@ async function main() {
   } = parseArgs(args);
   const key = process.env.SECOND_MOON_KEY;
   delete process.env.SECOND_MOON_KEY;
+  if (process.argv.length === 2 && interactive()) return interactiveResearch({ key });
   if (v.help || !cmd || cmd === 'help') {
     print(help);
     return;

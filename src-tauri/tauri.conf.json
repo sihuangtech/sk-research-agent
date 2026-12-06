@@ -44,6 +44,11 @@
     "macOS": {
       "hardenedRuntime": true
     },
+    "linux": {
+      "deb": { "files": { "/usr/bin/secondmoon": "../scripts/linux/secondmoon" } },
+      "rpm": { "files": { "/usr/bin/secondmoon": "../scripts/linux/secondmoon" } },
+      "pacman": { "files": { "/usr/bin/secondmoon": "../scripts/linux/secondmoon" } }
+    },
     "windows": {
       "nsis": {
         "displayLanguageSelector": true,

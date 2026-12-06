@@ -19,7 +19,13 @@ secondmoon stages
 
 如果 PowerShell 中已有其他同名命令，可用 `Get-Command secondmoon -All` 查看实际命中的命令。无需删除旧命令；可以用完整路径启动，例如 `& 'D:\Apps\Second Moon\cli\secondmoon.exe' --help`（替换为你实际选择的安装目录）。手动复制目录不会登记 PATH，不能只复制启动器而不带应用内的运行时。卸载时只移除本安装程序自己添加的 PATH 项。
 
+在 Linux 上，用系统包管理器安装对应的 DEB、RPM 或 Arch 包。包管理器会安装 `/usr/bin/secondmoon`，不用先开桌面应用，不用装 Node，也不用改 shell 配置；卸载时一并移除命令。
+
+AppImage 是便携文件，下载后不会注册系统命令。可从所在目录执行 `./Second-Moon.AppImage --cli stages`（文件已设为可执行，文件名换成实际名称）。如果想安装完就直接输入 `secondmoon`，请选发行版原生包。
+
 接下来选择模型。
+
+如果想像使用 Codex 一样在终端里对话，直接输入 **`secondmoon`**，不带参数。出现「第二月亮 ›」后可以连续输入，直到用 `/exit` 或 Ctrl+D 退出。`/help` 和 `/stages` 可离线使用。用 `/project <目录>` 指定研究目录，`/use <连接 UUID>` 选择模型连接，然后直接输入研究问题。发送前会提示确认，后续提问沿用同一会话；`/sessions` 和 `/resume <会话 UUID>` 可以找回以前的会话。脚本或重定向场景请用显式子命令；非交互环境下不带参数只打印帮助并退出。
 
 ```sh
 secondmoon catalog
@@ -36,7 +42,7 @@ secondmoon providers
 
 把已有文献、允许使用的数据和实验说明放在一个专用目录。用 `providers` 输出中的真实 UUID 替换示例变量：
 
-**macOS 终端（zsh 或 bash）：**
+**Linux 或 macOS 终端（bash 或 zsh）：**
 
 ```sh
 PROVIDER='替换为连接UUID'

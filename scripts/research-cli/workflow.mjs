@@ -23,7 +23,7 @@ export function uuid(value, label) {
     throw new Error(`需要完整的 ${label} UUID。`);
   return value;
 }
-export async function watch(call, id, tty = interactive()) {
+export async function watch(call, id, tty = interactive(), signal) {
   let stop = false;
   const interrupt = () => {
     stop = true;
@@ -34,8 +34,10 @@ export async function watch(call, id, tty = interactive()) {
   let activity = '';
   try {
     for (;;) {
+      signal?.throwIfAborted();
       if (stop) throw new Error('已中断本轮研究。');
       const s = await call(`/sessions/${id}`);
+      signal?.throwIfAborted();
       const note = [s.conversation.status, ...s.activeTools].join(' — ');
       if (note !== activity) {
         console.error(safeText(note));
@@ -50,7 +52,11 @@ export async function watch(call, id, tty = interactive()) {
           ),
         );
         const confirmed =
-          (await ask(`输入完整审批编号 ${a.id} 放行，仅按回车或其他输入将拒绝：`)) === a.id;
+          (await ask(
+            `输入完整审批编号 ${a.id} 放行，仅按回车或其他输入将拒绝：`,
+            false,
+            signal,
+          )) === a.id;
         await call(`/approvals/${uuid(a.id, 'approval')}`, 'POST', { approved: confirmed });
         seen.add(a.id);
         if (!confirmed) throw new Error('已拒绝实验操作，流程暂停；未自动继续撰稿。');
@@ -65,7 +71,7 @@ export async function watch(call, id, tty = interactive()) {
           if (fresh.conversation.status === 'idle') return fresh;
         }
       }
-      await wait(450);
+      await wait(450, undefined, { signal });
     }
   } catch (error) {
     await stopSession(call, id).catch(() => {});
@@ -76,7 +82,7 @@ export async function watch(call, id, tty = interactive()) {
   }
 }
 
-export async function runStage(call, session, key, task, tty = interactive()) {
+export async function runStage(call, session, key, task, tty = interactive(), signal) {
   const stage = getStage(key);
   if (!task?.trim()) throw new Error('执行时请用 --task 明确本阶段的研究目标或实验边界。');
   const snap = await call(`/sessions/${session}`);
@@ -91,10 +97,11 @@ export async function runStage(call, session, key, task, tty = interactive()) {
       `项目：${project.path}\n连接：${provider.name} — ${provider.model} — ${provider.billing || 'api'}\n阶段：${stage.title}`,
     ),
   );
-  if (tty && (await ask('发送到上述连接并消耗其额度？输入 run 确认：')) !== 'run')
+  if (tty && (await ask('发送到上述连接并消耗其额度？输入 run 确认：', false, signal)) !== 'run')
     throw new Error('已取消，未发送模型请求。');
+  signal?.throwIfAborted();
   await call(`/sessions/${session}/workflow`, 'POST', { stage: key, task, interactive: tty });
-  const result = await watch(call, session, tty);
+  const result = await watch(call, session, tty, signal);
   const lastUser = result.messages.findLastIndex((m) => m.role === 'user');
   const last = result.messages
     .slice(lastUser + 1)

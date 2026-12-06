@@ -65,7 +65,7 @@ A plan's credential may still be called an API key even when usage is covered by
 
 Settings separates device preferences (theme, language, notifications, conversation, reading) from accounts and current-project controls (research memory, file safeguards, schedules). Use the search field to locate an option. Set the default for new conversations under **Accounts & models**. File manager access is off by default and requires approval each time. Sign-out removes local credentials only; remote access can be revoked at the provider.
 
-The desktop installation includes the `secondmoon` research CLI. On **macOS**, use the PKG, or drag the app from the DMG into Applications and open it once. On **Windows**, use the NSIS installer, then open a new PowerShell or Command Prompt. The installer adds only its `cli` subfolder to the current user’s PATH. Run `secondmoon --help` or `secondmoon stages`; neither platform needs a separate Node installation or `.env` file. The [CLI guide](CLI.md) includes PowerShell and macOS examples for running a study, checking evidence, and exporting a manuscript.
+The desktop installation includes the `secondmoon` research CLI. Install the macOS PKG, the Windows setup program, or the native Linux package for your distribution (DEB, RPM or Arch), then open a terminal and run `secondmoon`. No separate Node.js installation is needed. For the macOS DMG or portable Linux AppImage, see the [CLI guide](CLI.md).
 
 ## Languages
 

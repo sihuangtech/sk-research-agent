@@ -7,8 +7,9 @@ export const safeText = (text) =>
     /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/gu,
     '',
   );
-export async function ask(question, secret = false) {
+export async function ask(question, secret = false, cancel) {
   if (!interactive()) throw new Error('此操作需要交互式终端。');
+  cancel?.throwIfAborted();
   process.stderr.write(safeText(question) + ' ');
   const silent = new Writable({
     write(_chunk, _enc, done) {
@@ -23,9 +24,14 @@ export async function ask(question, secret = false) {
   });
   const stop = new AbortController();
   io.once('SIGINT', () => stop.abort());
-  io.once('close', () => stop.abort());
+  // 区分 Ctrl+C 与 EOF：前者可以在取消发送后回到交互提示，后者应当退出。
+  io.once('close', () =>
+    stop.abort(Object.assign(new Error('终端输入结束。'), { code: 'CLI_EOF' })),
+  );
   try {
-    return await io.question('', { signal: stop.signal });
+    return await io.question('', {
+      signal: cancel ? AbortSignal.any([stop.signal, cancel]) : stop.signal,
+    });
   } finally {
     io.close();
     if (secret) process.stderr.write('\n');

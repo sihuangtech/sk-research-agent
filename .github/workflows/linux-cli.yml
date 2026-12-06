@@ -1,0 +1,87 @@
+name: Linux DEB CLI acceptance
+on: workflow_dispatch
+permissions:
+  contents: read
+
+jobs:
+  ubuntu-deb:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      RUSTUP_TOOLCHAIN: stable
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_BUILD_JOBS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install native Tauri build prerequisites
+        run: |
+          set -euo pipefail
+          # https://v2.tauri.app/start/prerequisites/#linux
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            build-essential curl wget file libwebkit2gtk-4.1-dev libxdo-dev \
+            libssl-dev libayatana-appindicator3-dev librsvg2-dev
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustc --version
+      - run: npm ci
+      - name: Build only the debug DEB
+        run: npm run tauri -- build --debug --bundles deb
+      - name: Install, run offline as an ordinary user, and purge
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(src-tauri/target/debug/bundle/deb/*.deb)
+          [[ ${#files[@]} == 1 ]] || { echo 'Expected exactly one DEB'; exit 1; }
+          deb=$(realpath "${files[0]}")
+          package=$(dpkg-deb --field "$deb" Package)
+          [[ $(dpkg-deb --field "$deb" Architecture) == "$(dpkg --print-architecture)" ]]
+          launcher=/usr/bin/secondmoon
+          runtime_node=/usr/bin/research-node
+          entry='/usr/lib/Second Moon/runtime/scripts/second-moon.mjs'
+          for path in "$launcher" "$runtime_node" "$entry"; do
+            [[ ! -e "$path" && ! -L "$path" ]] || { echo "Unexpected existing file: $path"; exit 1; }
+          done
+          if dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null | grep -qx installed; then
+            echo "Refusing to replace an installed package: $package"; exit 1
+          fi
+          scratch=$(mktemp -d "$RUNNER_TEMP/secondmoon-deb.XXXXXXXX")
+          cleanup() {
+            cd /
+            if dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null | grep -qx installed; then
+              sudo dpkg --purge "$package"
+            fi
+            rm -rf -- "$scratch"
+          }
+          trap cleanup EXIT
+          sudo apt-get install -y --no-install-recommends "$deb"
+          [[ -x "$launcher" && -x "$runtime_node" && -f "$entry" ]]
+          dpkg-query -L "$package" > "$scratch/files"
+          for path in "$launcher" "$runtime_node" "$entry"; do grep -Fx -- "$path" "$scratch/files" > /dev/null; done
+          mkdir -p "$scratch/home" "$scratch/work" "$scratch/no-node-bin"
+          cd "$scratch/work"
+          # First use in a fresh shell: neither repository paths nor setup-node's PATH are inherited.
+          env -i HOME="$scratch/home" PATH=/usr/bin:/bin LANG=C.UTF-8 /bin/sh -ec '
+            test "$(command -v secondmoon)" = /usr/bin/secondmoon
+            secondmoon --help
+          ' > "$scratch/help"
+          grep -F 'secondmoon' "$scratch/help" > /dev/null
+          # The second fresh shell can find ONLY the installed launcher. No global node, npm, shell
+          # profile, display, credentials or running model service is available through this PATH.
+          ln -s "$launcher" "$scratch/no-node-bin/secondmoon"
+          env -i HOME="$scratch/home" PATH="$scratch/no-node-bin" LANG=C.UTF-8 \
+            SECOND_MOON_CLI_HOME="$scratch/forbidden-profile" SECOND_MOON_URL=http://127.0.0.1:1 /bin/sh -ec '
+              if command -v node || command -v npm; then exit 1; fi
+              secondmoon stages
+            ' > "$scratch/stages"
+          for stage in direction literature plan experiment draft final; do grep -E "^$stage[[:space:]]" "$scratch/stages" > /dev/null; done
+          [[ ! -e "$scratch/forbidden-profile" && ! -e "$scratch/home/.second-moon" ]]
+          sudo dpkg --purge "$package"
+          for path in "$launcher" "$runtime_node" "$entry"; do [[ ! -e "$path" && ! -L "$path" ]]; done
+          env -i HOME="$scratch/home" PATH=/usr/bin:/bin /bin/sh -ec 'if command -v secondmoon; then exit 1; fi'
+          echo 'Verified native DEB install, offline CLI without PATH Node, and package removal.'

@@ -65,14 +65,14 @@ ChatGPT 使用 [OpenAI 面向本地开源应用的订阅授权](https://develope
 
 设置按本机偏好（主题、语言、通知、对话和阅读）、助手接入与当前项目（研究记忆、文件保护、定时任务）分组，可以直接搜索。新对话的默认连接在“账号与模型”中修改。文件管理器定位默认关闭，每次请求都要确认。退出只清除本地凭据；撤销远端授权请到供应商账号设置中操作。
 
-桌面安装包自带科研命令 `secondmoon`。macOS 使用 PKG，或将 DMG 中的应用拖入“应用程序”并启动一次；Windows 使用 NSIS 安装程序，选择安装目录后，重新打开 PowerShell 或命令提示符。安装程序只把安装目录的 `cli` 子目录加入当前用户的 PATH。然后运行：
+桌面版自带科研命令 `secondmoon`。macOS 安装 PKG，Windows 运行安装程序，Linux 用包管理器安装对应的 DEB、RPM 或 Arch 包。安装完打开一个新终端即可输入 `secondmoon`。DMG 和便携 AppImage 的用法见[命令行指南](CLI.zh.md)。
 
 ```sh
 secondmoon --help
 secondmoon stages
 ```
 
-两个平台都不需要另装 Node 或写 `.env`。命令行与桌面图形界面默认使用独立的本机资料。详见[中文命令行指南](CLI.zh.md)和[英文原版](CLI.md)，其中有 macOS 终端和 Windows PowerShell 的研究会话示例。
+这三个平台都不需要另装 Node 或写 `.env`。命令行与桌面图形界面默认使用独立的本机资料。详见[中文命令行指南](CLI.zh.md)和[英文原版](CLI.md)，其中有 Linux/macOS 终端和 Windows PowerShell 的研究会话示例。
 
 ## 语言
 

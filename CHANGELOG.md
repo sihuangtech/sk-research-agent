@@ -20,7 +20,7 @@ This log follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [S
 - Search device, conversation, reading, account and project preferences. Revealing a project item in the system file manager is off by default and requires approval each time.
 - Distinguish account sign-in, plan keys and metered API connections with bundled npm brand icons. Add Poe points, OpenCode Go, Qwen Personal and international MiMo plan regions.
 - Add a local research CLI covering questions, literature, experiments, drafting, evidence checks and Markdown export. Experiments and subscription use retain human approval.
-- Use `secondmoon` as the terminal command. The macOS PKG installs it with the desktop app; the English and Chinese CLI guides explain how to start without a separate Node.js installation.
+- Install the terminal command `secondmoon` with the macOS PKG, Windows NSIS installer or native Linux package (DEB, RPM, Arch). The AppImage offers `--cli` without changing PATH. English and Chinese guides cover interactive and scripted use.
 - Use sea-blue themes in the workbench and editor. The sidebar now says “Personal Research Agent” and no longer shows an always-on connection label; About explains what the agent does and what researchers must verify.
 - Remove in-app GitHub release polling and its feed configuration. Local previews remain separate from signed public distribution; keep the multilingual Windows NSIS installer.
 - Bundle Node, the agent and the CLI and smoke-test the packaged runtime. Organize frontend components by workspace, conversation, reading, research and agent controls.
