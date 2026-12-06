@@ -76,8 +76,35 @@ fn stop_backend(app: &tauri::AppHandle) {
     };
 }
 
+// Windows draws its own title bar. Apply this before Tauri creates the window.
+fn set_platform_frame(windows: &mut [tauri::utils::config::WindowConfig], custom: bool) {
+    if custom {
+        if let Some(main) = windows.iter_mut().find(|w| w.label == "main") {
+            main.decorations = false;
+        }
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn only_the_windows_main_window_replaces_its_native_frame() {
+    let config: tauri::utils::config::Config =
+        serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+    let mut windows = config.app.windows;
+    let mut auxiliary = windows[0].clone();
+    auxiliary.label = "auxiliary".into();
+    windows.push(auxiliary);
+    set_platform_frame(&mut windows, false);
+    assert!(windows.iter().all(|w| w.decorations));
+    set_platform_frame(&mut windows, true);
+    assert!(!windows[0].decorations);
+    assert!(windows[1].decorations);
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let mut context = tauri::generate_context!();
+    set_platform_frame(&mut context.config_mut().app.windows, cfg!(target_os = "windows"));
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             if let Some(window) = app.get_webview_window("main") {
@@ -182,7 +209,7 @@ pub fn run() {
             localization::create_tray(app)?;
             Ok(())
         })
-        .build(tauri::generate_context!())
+        .build(context)
         .expect("无法启动第二月亮");
     app.run(|handle, event| {
         if matches!(event, tauri::RunEvent::Exit) {

@@ -29,7 +29,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": ["app", "dmg", "nsis", "deb", "rpm", "appimage", "pacman"],
     "externalBin": [
       "binaries/research-node"
     ],
@@ -43,6 +43,15 @@
     ],
     "macOS": {
       "hardenedRuntime": true
+    },
+    "windows": {
+      "nsis": {
+        "displayLanguageSelector": true,
+        "languages": [
+          "English", "SimpChinese", "TradChinese", "Japanese", "Korean",
+          "French", "German", "Spanish", "PortugueseBR", "Russian"
+        ]
+      }
     },
     "android": {
       "debugApplicationIdSuffix": ".debug"
