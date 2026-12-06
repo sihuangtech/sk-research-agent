@@ -1,0 +1,83 @@
+:root[data-theme="light"] {
+  color-scheme: light;
+  --paper: #f9faf7;
+  --panel: #f0f2ed;
+  --raised: #e2e7df;
+  --rule: #b9c2b6;
+  --ink: #202823;
+  --subtle: #4e5a54;
+  --green: #345d38;
+  --error: #993d35;
+  --link: #285980;
+  --line: var(--rule);
+  --muted: var(--subtle);
+  --accent: var(--green);
+}
+.window-bar {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  height: 34px;
+  align-items: stretch;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel, #191b1e);
+  user-select: none;
+}
+.window-bar button {
+  padding: 0 12px;
+  height: 100%;
+  border-radius: 0;
+}
+.window-group {
+  position: relative;
+}
+.window-popup {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  display: grid;
+  padding: 4px;
+  width: max-content;
+  min-width: 150px;
+  background: var(--paper, #24262b);
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 20px #0003;
+}
+.window-popup button {
+  text-align: left;
+  min-height: 32px;
+}
+.window-drag {
+  flex: 1;
+}
+.window-control {
+  width: 45px;
+  display: grid;
+  place-items: center;
+}
+.window-control:last-child:hover {
+  background: #bc3135;
+  color: white;
+}
+[data-frame="custom"] .workbench {
+  height: calc(100dvh - 34px);
+}
+[data-frame="custom"] .settings-dialog[open] {
+  position: fixed;
+  inset: 34px 0 0;
+  z-index: 20;
+  box-shadow: 0 0 0 100vmax #10151685;
+}
+.update-notice {
+  flex-shrink: 0;
+  display: grid;
+  gap: 5px;
+  margin: 7px 0;
+  padding: 9px 10px;
+  background: var(--panel, #232b26);
+  border-left: 2px solid var(--accent);
+}
+.update-notice button {
+  text-align: start;
+  color: var(--accent);
+}

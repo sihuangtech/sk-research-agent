@@ -5,7 +5,7 @@
   overflow: hidden;
 }
 .sidebar {
-  background: #151619;
+  background: var(--paper, #151619);
   border-right: 1px solid var(--line);
   display: flex;
   flex-direction: column;
@@ -34,14 +34,14 @@
 .brand small {
   font-size: 8px;
   letter-spacing: 1.5px;
-  color: #7f838b;
+  color: var(--subtle, #7f838b);
 }
 .new-session {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #24262b;
-  border: 1px solid #373a40;
+  background: var(--panel, #24262b);
+  border: 1px solid var(--rule, #373a40);
   padding: 10px;
   margin-bottom: 28px;
   font-size: 12px;
@@ -49,7 +49,7 @@
 .new-session span {
   margin-left: auto;
   font-size: 10px;
-  color: #8a8e95;
+  color: var(--subtle, #8a8e95);
 }
 .section-label {
   display: flex;
@@ -57,7 +57,7 @@
   justify-content: space-between;
   font-size: 10px;
   letter-spacing: 1px;
-  color: #787e88;
+  color: var(--subtle, #787e88);
   padding: 0 10px;
   margin: 0 0 10px;
 }
@@ -85,22 +85,22 @@
   white-space: nowrap;
 }
 .active {
-  background: #292c2e;
-  color: #d6e2c8;
+  background: var(--panel, #292c2e);
+  color: var(--green, #d6e2c8);
 }
 .session-list {
   overflow: auto;
   flex: 1;
 }
 .session {
-  color: #9da2ac;
+  color: var(--subtle, #9da2ac);
   font-size: 12px;
 }
 .session svg {
   flex-shrink: 0;
 }
 .session.active {
-  color: #e1e4dd;
+  color: var(--ink, #e1e4dd);
 }
 .sidebar-footer {
   padding-top: 15px;
@@ -119,20 +119,17 @@
   align-items: center;
   gap: 7px;
   font-size: 10px;
-  color: #7e858d;
+  color: var(--subtle, #7e858d);
   padding: 16px 8px 0;
 }
 .local-status i {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #c29f68;
+  background: var(--green, #c29f68);
 }
 .local-status i.online {
-  background: #a5bd87;
-}
-.local-status span {
-  margin-left: auto;
+  background: var(--green, #a5bd87);
 }
 .language-switcher {
   flex-direction: row;

@@ -1,4 +1,7 @@
-import { CircleUserRound, Globe2, ShieldCheck, X } from 'lucide-react';
+import { CircleUserRound, Globe2, Info, ShieldCheck, X } from 'lucide-react';
+import info from '../../../../package.json';
+import { preference, setAppearance, type Appearance } from '../../desktop/appearance';
+import { windows } from '../../desktop/platform';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Provider } from '../../../../shared/contracts';
@@ -7,16 +10,22 @@ import Connections from './Connections';
 import { defaultConnectionKey, preferredConnection } from '../../preferences';
 
 export default function SettingsDialog({
+  about,
   providers,
   onClose,
   onSaved,
 }: {
+  about: boolean;
   providers: Provider[];
   onClose: () => void;
   onSaved: () => Promise<void>;
 }) {
   const { t } = useTranslation('settings');
-  const [section, setSection] = useState<'connections' | 'general' | 'privacy'>('connections');
+  const { t: d } = useTranslation('service');
+  const [theme, setTheme] = useState(preference);
+  const [section, setSection] = useState<'connections' | 'general' | 'privacy' | 'about'>(
+    about ? 'about' : 'connections',
+  );
   const dialog = useRef<HTMLDialogElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const navigate = () => {
@@ -26,8 +35,23 @@ export default function SettingsDialog({
   const [defaultId, setDefaultId] = useState(preferredConnection);
   useEffect(() => {
     const focus = document.activeElement as HTMLElement | null;
-    dialog.current?.showModal();
+    const peers = windows
+      ? Array.from(dialog.current?.parentElement?.children ?? []).filter(
+          (el): el is HTMLElement =>
+            el instanceof HTMLElement && el !== dialog.current && !el.inert,
+        )
+      : [];
+    if (windows) {
+      peers.forEach((el) => {
+        el.inert = true;
+      });
+      dialog.current?.show();
+      dialog.current?.querySelector<HTMLButtonElement>('nav button.active')?.focus();
+    } else dialog.current?.showModal();
     return () => {
+      peers.forEach((el) => {
+        el.inert = false;
+      });
       dialog.current?.close();
       focus?.focus();
     };
@@ -36,12 +60,16 @@ export default function SettingsDialog({
     { id: 'general', label: t('general'), icon: Globe2 },
     { id: 'connections', label: t('connections'), icon: CircleUserRound },
     { id: 'privacy', label: t('privacy'), icon: ShieldCheck },
+    { id: 'about', label: d('deskAbout'), icon: Info },
   ] as const;
   return (
     <dialog
       ref={dialog}
       className="settings-dialog"
       aria-labelledby="settings-title"
+      onKeyDown={(event) => {
+        if (windows && event.key === 'Escape') onClose();
+      }}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -80,6 +108,13 @@ export default function SettingsDialog({
       <div className="settings-content" ref={content} tabIndex={-1}>
         {section === 'connections' && (
           <Connections providers={providers} onSaved={onSaved} onNavigate={navigate} />
+        )}
+        {section === 'about' && (
+          <header className="settings-heading">
+            <img width={56} height={56} src="/brand/app-icon.png?v=2" alt="" />
+            <h2>{d('windowTitle')}</h2>
+            <p>{info.version} · GPL-3.0-only</p>
+          </header>
         )}
         {section === 'general' && (
           <>
@@ -120,9 +155,22 @@ export default function SettingsDialog({
             <div className="settings-row">
               <div>
                 <h3>{t('appearance')}</h3>
-                <p>{t('darkHint')}</p>
               </div>
-              <span className="connection-badge">{t('dark')}</span>
+              <select
+                aria-label={t('appearance')}
+                value={theme}
+                onChange={(e) => {
+                  const next = e.target.value as Appearance;
+                  setAppearance(next);
+                  setTheme(next);
+                }}
+              >
+                {(['Light', 'Dark', 'System'] as const).map((v) => (
+                  <option key={v} value={v}>
+                    {d(`desk${v}`)}
+                  </option>
+                ))}
+              </select>
             </div>
           </>
         )}

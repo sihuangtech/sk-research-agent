@@ -10,26 +10,26 @@
   font-size: 12px;
   font-weight: 600;
   margin-bottom: 12px;
-  color: #cbd4bf;
+  color: var(--green, #cbd4bf);
 }
 .message-author span {
   font-size: 8px;
   letter-spacing: 1.2px;
-  color: #6f7782;
+  color: var(--subtle, #6f7782);
   font-weight: 400;
 }
 .message.user {
-  background: #292c31;
+  background: var(--panel, #292c31);
   padding: 15px 18px;
   border-radius: 8px;
 }
 .message.user .message-author {
-  color: #b8c2d0;
+  color: var(--ink, #b8c2d0);
 }
 .markdown {
   font-size: 13px;
   line-height: 1.9;
-  color: #d2d5dc;
+  color: var(--ink, #d2d5dc);
 }
 .markdown p {
   margin: 0 0 12px;
@@ -54,16 +54,16 @@
 .markdown td,
 .markdown th {
   padding: 8px;
-  border-bottom: 1px solid #3a3d43;
+  border-bottom: 1px solid var(--rule, #3a3d43);
 }
 .markdown blockquote {
-  border-left: 2px solid #80926b;
+  border-left: 2px solid var(--rule, #80926b);
   padding-left: 14px;
-  color: #9fa9ad;
+  color: var(--subtle, #9fa9ad);
 }
 .markdown code {
   font-size: 11px;
-  background: #14161a;
+  background: var(--paper, #14161a);
   padding: 2px 4px;
   border-radius: 4px;
 }
@@ -83,7 +83,7 @@
   align-items: center;
   gap: 7px;
   cursor: pointer;
-  color: #aab4c0;
+  color: var(--subtle, #aab4c0);
 }
 .message.tool summary span {
   margin-left: auto;
@@ -95,24 +95,24 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #a2b393;
+  color: var(--green, #a2b393);
   margin: 13px 0;
 }
 .queued {
-  color: #96a9bc;
+  color: var(--link, #96a9bc);
 }
 .pulse {
   width: 6px;
   height: 6px;
-  background: #b5c89a;
+  background: var(--green, #b5c89a);
   border-radius: 50%;
   flex-shrink: 0;
   animation: pulse 1.6s infinite;
 }
 .error-banner,
 .session-error {
-  background: #412b25;
-  color: #eab9a6;
+  background: var(--panel, #412b25);
+  color: var(--error, #eab9a6);
   font-size: 12px;
   padding: 12px 18px;
   line-height: 1.7;
@@ -131,5 +131,5 @@
   border-radius: 6px;
 }
 .bad {
-  color: #e6ac96;
+  color: var(--error, #e6ac96);
 }

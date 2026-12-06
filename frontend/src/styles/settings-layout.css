@@ -35,13 +35,13 @@
   border-top: 1px solid var(--line);
 }
 .settings-policy > svg {
-  color: #a6b68e;
+  color: var(--green, #a6b68e);
   flex-shrink: 0;
   margin-top: 4px;
 }
 .settings-policy p {
   margin: 0;
-  color: #b5bbc3;
+  color: var(--subtle, #b5bbc3);
   font-size: 12px;
 }
 .settings-content:focus {
@@ -55,7 +55,7 @@
   align-items: center;
   gap: 9px;
   font-size: 12px;
-  color: #b8c8a6;
+  color: var(--green, #b8c8a6);
 }
 .auth-choice-list {
   display: grid;
@@ -67,8 +67,8 @@
   justify-content: space-between;
   gap: 16px;
   padding: 16px;
-  border: 1px solid #3c4247;
-  background: #25282c;
+  border: 1px solid var(--rule, #3c4247);
+  background: var(--panel, #25282c);
   text-align: left;
 }
 .auth-choice span {
@@ -84,8 +84,8 @@
   color: var(--muted);
 }
 .auth-choice:hover {
-  border-color: #81916e;
-  background: #2d332b;
+  border-color: var(--rule, #81916e);
+  background: var(--panel, #2d332b);
 }
 @media (max-width: 740px) {
   .settings-dialog {

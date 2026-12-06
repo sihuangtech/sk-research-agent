@@ -1,7 +1,7 @@
 :root {
-  font-family: "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
-  color: #d8dadf;
-  background: #191a1d;
+  font-family: Tinos, "Noto Serif SC Variable", serif;
+  color: var(--ink, #d8dadf);
+  background: var(--paper, #191a1d);
   font-synthesis: none;
   font-size: 13px;
   color-scheme: dark;
@@ -37,7 +37,7 @@ button {
   transition: background 0.15s;
 }
 button:hover {
-  background: #303239;
+  background: var(--raised, #303239);
 }
 button:disabled {
   opacity: 0.4;
@@ -51,8 +51,8 @@ a:focus-visible {
 input,
 textarea,
 select {
-  background: #191b1f;
-  border: 1px solid #3b3e45;
+  background: var(--paper, #191b1f);
+  border: 1px solid var(--rule, #3b3e45);
   border-radius: 6px;
   padding: 9px 10px;
   color: inherit;
@@ -62,7 +62,7 @@ select {
 input:focus,
 textarea:focus,
 select:focus {
-  border-color: #8b9c78;
+  border-color: var(--rule, #8b9c78);
 }
 textarea {
   resize: vertical;
@@ -73,7 +73,7 @@ label {
   flex-direction: column;
   gap: 7px;
   font-size: 12px;
-  color: #b8bdc6;
+  color: var(--subtle, #b8bdc6);
 }
 small,
 .muted {
@@ -96,12 +96,12 @@ pre {
   word-break: break-word;
   font-size: 12px;
   line-height: 1.65;
-  background: #151619;
+  background: var(--paper, #151619);
   padding: 12px;
   border-radius: 5px;
   max-height: 420px;
   overflow: auto;
 }
 a {
-  color: #bdd0ad;
+  color: var(--green, #bdd0ad);
 }

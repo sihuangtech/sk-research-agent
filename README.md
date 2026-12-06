@@ -92,7 +92,7 @@ Build a desktop package for your machine:
 npm run desktop:build
 ```
 
-Packages are written to `src-tauri/target/release/bundle/`. Packaged apps include the required Node.js runtime; users do not need to install Node.js separately. Research scripts still require their own project environments. Build natively for each target operating system and architecture. Current macOS builds use local ad-hoc signing; public notarization and signing for other platforms are not configured.
+Packages include Node.js; research scripts still need their own project environments. Use `npm run desktop:preview` on a Mac for a local validation build. Public builds use `npm run desktop:build` on the native target. See the [desktop release checklist](DESKTOP-RELEASE.md) for signing, update behavior and verification. Building does not publish artifacts.
 
 For browser development, run `npm run dev` and open `http://127.0.0.1:5173`. Development data is stored in `.research-data/`. This development interface connects to a service on your machine.
 

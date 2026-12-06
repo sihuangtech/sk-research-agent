@@ -1,5 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmod, copyFile, cp, mkdir } from 'node:fs/promises';
+import { chmod, copyFile, cp, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { parseEnv } from 'node:util';
 import { join, resolve } from 'node:path';
 
 // Packages the installed official Node runtime and npm release artifacts; never builds upstream agents.
@@ -17,16 +19,50 @@ run(['exec', '--', 'tsc'], root);
 await mkdir(runtime, { recursive: true });
 await mkdir(join(runtime, 'frontend'), { recursive: true });
 await cp(join(root, 'dist'), join(runtime, 'dist'), { recursive: true });
-await copyFile(join(root, 'package.json'), join(runtime, 'package.json'));
-await copyFile(join(root, 'package-lock.json'), join(runtime, 'package-lock.json'));
-await copyFile(join(root, 'frontend', 'package.json'), join(runtime, 'frontend', 'package.json'));
-run(['ci', '--omit=dev', '--workspaces=false', '--ignore-scripts'], runtime);
+const { validateFeed } = await import('../dist/shared/distribution.js');
+const releaseEnv = join(runtime, 'dist', '.env.desktop.release');
+await copyFile(join(root, '.env.desktop.release'), releaseEnv);
+validateFeed(parseEnv(await readFile(releaseEnv, 'utf8')).DESKTOP_RELEASE_API);
+// Install outside the checkout: a parent workspace must not satisfy missing production modules.
+const isolated = await mkdtemp(join(tmpdir(), 'second-moon-production-'));
+try {
+  await mkdir(join(isolated, 'frontend'));
+  for (const path of ['package.json', 'package-lock.json', 'frontend/package.json']) {
+    await copyFile(join(root, path), join(isolated, path));
+    await copyFile(join(root, path), join(runtime, path));
+  }
+  run(['ci', '--omit=dev', '--workspaces=false', '--ignore-scripts'], isolated);
+  await cp(join(runtime, 'dist'), join(isolated, 'dist'), { recursive: true });
+  execFileSync(
+    process.execPath,
+    ['--input-type=module', '-e', "await import('./dist/service/server.js')"],
+    { cwd: isolated, stdio: 'inherit' },
+  );
+  await cp(join(isolated, 'node_modules'), join(runtime, 'node_modules'), {
+    recursive: true,
+    verbatimSymlinks: true,
+  });
+} finally {
+  await rm(isolated, { recursive: true, force: true });
+}
 const binaries = join(root, 'src-tauri', 'binaries');
 await mkdir(binaries, { recursive: true });
 const nodePath = join(
   binaries,
   `research-node-${target}${process.platform === 'win32' ? '.exe' : ''}`,
 );
-await copyFile(process.execPath, nodePath);
+if (process.platform === 'darwin') {
+  const arch = { arm64: 'arm64', x64: 'x86_64' }[process.arch];
+  if (!arch || !target.startsWith(process.arch === 'arm64' ? 'aarch64-' : 'x86_64-'))
+    throw new Error('Node and Rust must match the native macOS target');
+  const slices = execFileSync('lipo', ['-archs', process.execPath], { encoding: 'utf8' })
+    .trim()
+    .split(/\s+/);
+  if (!slices.includes(arch))
+    throw new Error('Installed Node runtime lacks the target architecture');
+  if (slices.length > 1)
+    execFileSync('lipo', [process.execPath, '-thin', arch, '-output', nodePath]);
+  else await copyFile(process.execPath, nodePath);
+} else await copyFile(process.execPath, nodePath);
 await chmod(nodePath, 0o755);
 console.log(`已准备官方 Node 运行时及 npm 发布依赖：${target}`);

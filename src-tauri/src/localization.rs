@@ -72,6 +72,8 @@ pub fn set_locale(app: tauri::AppHandle, locale: String) -> Result<(), String> {
     if !CATALOGS.contains_key(locale.as_str()) {
         return Err("Unsupported locale".into());
     }
+    #[cfg(target_os = "macos")]
+    crate::mac_menu::install(&app, messages(&locale)).map_err(|e| e.to_string())?;
     let state = app.state::<TrayLabels>();
     let (show, quit, tooltip) = labels(&locale);
     state.show.set_text(show).map_err(|e| e.to_string())?;

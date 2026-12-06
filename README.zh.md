@@ -92,7 +92,7 @@ npm run desktop:dev
 npm run desktop:build
 ```
 
-安装包输出到 `src-tauri/target/release/bundle/`，自带所需的 Node.js 运行时，使用者无需另外安装 Node.js。研究脚本所需的环境仍由项目自行准备。不同系统和架构需要分别原生构建。当前 macOS 构建使用本机签名，尚未配置公开发行公证与其他平台发布签名。
+安装包自带 Node.js，研究脚本所需的环境仍由项目准备。macOS 本地验收用 `npm run desktop:preview`；公开发行用 `npm run desktop:build`，需在目标系统和架构原生构建。签名要求、更新策略和验收清单见[桌面发行说明](DESKTOP-RELEASE.md)。构建本身不发布安装包。
 
 浏览器开发调试可运行 `npm run dev`，再打开 `http://127.0.0.1:5173`，开发数据保存在 `.research-data/`。这是连接本机服务的开发入口。
 

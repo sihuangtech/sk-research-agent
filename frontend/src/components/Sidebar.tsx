@@ -1,9 +1,8 @@
 import { FolderOpen, MessageSquare, Plus, Settings2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import packageInfo from '../../../package.json';
-
 import { useWorkbench } from '../state/WorkbenchContext';
-import LanguageSwitcher from './LanguageSwitcher';
+import UpdateNotice from '../desktop/UpdateNotice';
+import { windows } from '../desktop/platform';
 
 export default function Sidebar() {
   const { t } = useTranslation();
@@ -37,7 +36,7 @@ export default function Sidebar() {
           setSnapshot(null);
         }}
       >
-        <Plus size={16} /> {t('newSessionAction')} <span>⌘ N</span>
+        <Plus size={16} /> {t('newSessionAction')} <span>{windows ? 'Ctrl N' : '⌘ N'}</span>
       </button>
       <div className="section-label">
         {t('workspace')}{' '}
@@ -86,15 +85,14 @@ export default function Sidebar() {
           </button>
         ))}
       </nav>
+      <UpdateNotice />
       <div className="sidebar-footer">
-        <LanguageSwitcher />
         <button onClick={() => setSettings(true)}>
           <Settings2 size={16} /> {settingsText('title')}
         </button>
         <div className="local-status">
           <i className={online ? 'online' : ''} />
           {online ? t('online') : t('connecting')}
-          <span>{packageInfo.version}</span>
         </div>
       </div>
     </aside>

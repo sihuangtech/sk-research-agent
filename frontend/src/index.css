@@ -1,3 +1,8 @@
+@import "@fontsource/tinos/latin-400.css";
+@import "@fontsource/tinos/latin-400-italic.css";
+@import "@fontsource/tinos/latin-700.css";
+@import "@fontsource/tinos/latin-700-italic.css";
+@import "@fontsource-variable/noto-serif-sc";
 @import "tailwindcss";
 @import "./styles/base.css";
 @import "./styles/sidebar.css";
@@ -12,3 +17,4 @@
 @import "./styles/settings-layout.css";
 @import "./styles/connection-editor.css";
 @import "./styles/partner.css";
+@import "./styles/desktop.css";

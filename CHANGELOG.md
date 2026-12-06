@@ -12,6 +12,13 @@ This log follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [S
 - This pre-1.0 policy is a project convention; SemVer permits an unstable public API during initial development. At `1.0.0`, the public contract will be declared stable: incompatible changes increment MAJOR, compatible features MINOR, and fixes PATCH.
 - Changelog entries record versioned change batches; GitHub Release publication is a separate action requiring approval. Published versions and tags must never be silently reassigned.
 
+## 0.12.0 - 2026-12-06
+
+- Localized desktop menus, an in-app About page, a single Windows title bar and native macOS window controls.
+- Light, dark and system appearance; check for compatible public installers and manually install from the release page.
+- Separate local previews from signed public builds; validate the feed URL and configure a multilingual Windows NSIS installer.
+- Isolate production dependency installation and smoke-test the packaged Agent. Update checks honor proxy environment variables without changing provider connections.
+
 ## 0.11.0 - 2026-11-18
 
 Second Moon now behaves more like a research partner: it follows up, asks before risky actions, keeps checkpoints and drafts reports from evidence.

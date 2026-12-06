@@ -3,7 +3,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: #1a1c20;
+  background: var(--paper, #1a1c20);
   min-width: 0;
 }
 .inspector-tabs {
@@ -46,14 +46,14 @@
   margin: 18px 0 24px;
 }
 .primary {
-  background: #bac9a9;
-  color: #242b1f;
+  background: var(--green, #bac9a9);
+  color: var(--paper, #242b1f);
   font-weight: 600;
   padding: 9px 15px;
-  border: 1px solid #bac9a9;
+  border: 1px solid var(--rule, #bac9a9);
 }
 .primary:hover {
-  background: #cedbbf;
+  background: var(--green, #cedbbf);
 }
 .record {
   border: 1px solid var(--line);
@@ -88,7 +88,7 @@
 }
 .record-actions button {
   padding: 7px 10px;
-  border: 1px solid #41454c;
+  border: 1px solid var(--rule, #41454c);
   font-size: 11px;
 }
 .status {
@@ -97,15 +97,15 @@
   padding: 0 5px;
   margin-right: 6px;
   border-radius: 3px;
-  background: #353a40;
-  color: #aeb9c5;
+  background: var(--raised, #353a40);
+  color: var(--subtle, #aeb9c5);
 }
 .status.completed {
-  color: #bfd5a8;
-  background: #303b2b;
+  color: var(--green, #bfd5a8);
+  background: var(--raised, #303b2b);
 }
 .status.failed,
 .status.error,
 .status.interrupted {
-  color: #e6b08b;
+  color: var(--error, #e6b08b);
 }

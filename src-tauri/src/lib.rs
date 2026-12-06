@@ -1,4 +1,9 @@
 mod localization;
+#[cfg(target_os = "macos")]
+mod mac_menu;
+
+#[tauri::command]
+fn desktop_platform() -> &'static str { std::env::consts::OS }
 use serde::Serialize;
 use std::{
     env, fs,
@@ -88,9 +93,22 @@ pub fn run() {
                 .build(),
         )
         .invoke_handler(tauri::generate_handler![
+            desktop_platform,
             backend_connection,
             localization::set_locale
         ])
+        .on_menu_event(|app, event| {
+            let id = event.id().as_ref();
+            if let Some(action) = id.strip_prefix("desktop-") {
+                if let Some(window) = app.get_webview_window("main") {
+                    use tauri::Emitter;
+                    let _ = window.show();
+                    let _ = window.unminimize();
+                    let _ = window.set_focus();
+                    let _ = window.emit("desktop-action", action);
+                }
+            }
+        })
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();

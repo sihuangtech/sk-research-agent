@@ -3,7 +3,11 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: radial-gradient(ellipse at 55% 30%, #212328 0%, #1c1e22 70%);
+  background: radial-gradient(
+    ellipse at 55% 30%,
+    var(--panel, #212328) 0%,
+    var(--panel, #1c1e22) 70%
+  );
 }
 .workspace-header {
   height: 61px;
@@ -39,21 +43,20 @@
   margin: clamp(35px, 11vh, 110px) auto 25px;
 }
 .eyebrow {
-  color: #a5b494;
+  color: var(--green, #a5b494);
   font-size: 9px;
   letter-spacing: 2px;
 }
 .welcome h1 {
-  font-family: "Songti SC", "STSong", serif;
   font-weight: 500;
   font-size: clamp(25px, 2.5vw, 37px);
   letter-spacing: 1px;
   line-height: 1.6;
   margin: 17px 0 13px;
-  color: #e4e5de;
+  color: var(--ink, #e4e5de);
 }
 .welcome p {
-  color: #989da6;
+  color: var(--subtle, #989da6);
   line-height: 2.1;
   font-size: 13px;
 }
@@ -67,31 +70,31 @@
   display: flex;
   align-items: center;
   gap: 13px;
-  border: 1px solid #363a3e;
+  border: 1px solid var(--rule, #363a3e);
   padding: 14px 16px;
-  background: #24272a;
+  background: var(--panel, #24272a);
   text-align: left;
 }
 .suggestions button > svg:first-child {
-  color: #b4c0a4;
+  color: var(--green, #b4c0a4);
 }
 .suggestions strong {
   font-weight: 400;
   flex: 1;
 }
 .suggestions button > svg:last-child {
-  color: #747e86;
+  color: var(--subtle, #747e86);
 }
 .welcome-note {
   font-size: 10px;
-  color: #727b85;
+  color: var(--subtle, #727b85);
   margin-top: 23px;
   overflow-wrap: anywhere;
 }
 .composer {
   margin: 0 24px;
-  background: #292c31;
-  border: 1px solid #42474c;
+  background: var(--panel, #292c31);
+  border: 1px solid var(--rule, #42474c);
   border-radius: 12px;
   box-shadow: 0 4px 25px #0002;
 }
@@ -106,7 +109,7 @@
   font-size: 13px;
 }
 .composer > textarea::placeholder {
-  color: #9096a0;
+  color: var(--subtle, #9096a0);
 }
 .composer-toolbar {
   display: flex;
@@ -116,7 +119,7 @@
 }
 .composer-toolbar select {
   border: 0;
-  background: #292c31;
+  background: var(--panel, #292c31);
   max-width: 220px;
   font-size: 11px;
   padding: 6px;
@@ -125,8 +128,8 @@
   flex: 1;
 }
 .send-button {
-  background: #c4d1b4 !important;
-  color: #252d20;
+  background: var(--green, #c4d1b4) !important;
+  color: var(--paper, #252d20);
   display: grid;
   place-items: center;
   width: 30px;
@@ -135,7 +138,7 @@
 }
 .composer-caption {
   font-size: 9px;
-  color: #858b94;
+  color: var(--subtle, #858b94);
   padding: 10px 26px 13px;
   display: flex;
   justify-content: space-between;

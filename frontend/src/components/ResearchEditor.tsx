@@ -1,4 +1,5 @@
 import Editor from '@monaco-editor/react';
+import { useDark } from '../desktop/appearance';
 import { useEffect, useState } from 'react';
 import { prepareEditor } from '../editor/runtime';
 import { formatError } from '../i18n';
@@ -23,6 +24,7 @@ export default function ResearchEditor({
   onChange: (value: string) => void;
 }) {
   const { t } = useTranslation();
+  const dark = useDark();
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<unknown>();
   useEffect(() => {
@@ -44,7 +46,7 @@ export default function ResearchEditor({
   return (
     <Editor
       path={path}
-      theme="vs-dark"
+      theme={dark ? 'vs-dark' : 'light'}
       language={languages[path.split('.').at(-1)?.toLowerCase() || ''] || 'plaintext'}
       value={value}
       onChange={(text) => onChange(text || '')}
