@@ -1,4 +1,6 @@
 {
+  "approval.workflowCommand": "Ejecutar un comando de experimento",
+  "approval.desktopReveal": "Mostrar este elemento en el gestor de archivos del sistema sin abrirlo",
   "tab": "Protección",
   "safeguardsTitle": "Protección y restauración",
   "safeguardsDescription": "Second Moon puede leer las rutas protegidas pero nunca cambiarlas. Antes de cada turno que pueda modificar archivos se guarda un punto de restauración.",

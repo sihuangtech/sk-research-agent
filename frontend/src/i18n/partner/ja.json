@@ -1,4 +1,6 @@
 {
+  "approval.workflowCommand": "実験コマンドを実行します",
+  "approval.desktopReveal": "この項目を開かずにシステムのファイルマネージャーで場所を表示します",
   "tab": "保護",
   "safeguardsTitle": "保護と復元",
   "safeguardsDescription": "保護されたパスはSecond Moonから読み取り専用です。ファイルを変更しうる各ターンの前にチェックポイントを自動保存し、いつでも復元できます。",

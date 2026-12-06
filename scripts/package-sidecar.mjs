@@ -1,7 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmod, copyFile, cp, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { chmod, copyFile, cp, mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { parseEnv } from 'node:util';
 import { join, resolve } from 'node:path';
 
 // Packages the installed official Node runtime and npm release artifacts; never builds upstream agents.
@@ -15,14 +14,26 @@ function run(args, cwd) {
   const r = spawnSync(npm, args, { cwd, stdio: 'inherit', shell: process.platform === 'win32' });
   if (r.status !== 0) throw new Error(`npm ${args.join(' ')} 失败`);
 }
+// TypeScript 不会删除已移除模块的旧 JS；每次只从源码生成干净的桌面运行时。
+await rm(join(root, 'dist'), { recursive: true, force: true });
 run(['exec', '--', 'tsc'], root);
 await mkdir(runtime, { recursive: true });
 await mkdir(join(runtime, 'frontend'), { recursive: true });
+// 只打包本次编译的服务；不要把旧版本遗留的更新源或已删除模块带入安装包。
+await rm(join(runtime, 'dist'), { recursive: true, force: true });
 await cp(join(root, 'dist'), join(runtime, 'dist'), { recursive: true });
-const { validateFeed } = await import('../dist/shared/distribution.js');
-const releaseEnv = join(runtime, 'dist', '.env.desktop.release');
-await copyFile(join(root, '.env.desktop.release'), releaseEnv);
-validateFeed(parseEnv(await readFile(releaseEnv, 'utf8')).DESKTOP_RELEASE_API);
+// CLI 与桌面共用编译后的服务，但默认使用独立本机数据目录。只带入口、模块和阶段定义，
+// 不复制项目源码、私有配置或开发用 .env。用户可直接借用安装包自带的 Node。
+await mkdir(join(runtime, 'scripts'), { recursive: true });
+await mkdir(join(runtime, 'shared'), { recursive: true });
+await copyFile(join(root, 'scripts/second-moon.mjs'), join(runtime, 'scripts/second-moon.mjs'));
+await cp(join(root, 'scripts/research-cli'), join(runtime, 'scripts/research-cli'), {
+  recursive: true,
+});
+await copyFile(
+  join(root, 'shared/research-workflow.json'),
+  join(runtime, 'shared/research-workflow.json'),
+);
 // Install outside the checkout: a parent workspace must not satisfy missing production modules.
 const isolated = await mkdtemp(join(tmpdir(), 'second-moon-production-'));
 try {

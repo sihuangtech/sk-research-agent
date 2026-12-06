@@ -23,6 +23,7 @@ const records = sqliteTable('records', {
   data: text('data').notNull(),
 });
 interface Collections {
+  desktopPreferences: { id: 'desktop-computer-use'; enabled: boolean };
   projects: Project;
   sessions: Conversation;
   providers: Provider;

@@ -4,7 +4,7 @@ import { Minus, Square, Copy, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type messages from '../../../shared/locales/en.json';
 type Label = keyof typeof messages;
-export type Action = 'about' | 'settings' | 'update' | 'new' | 'open';
+export type Action = 'about' | 'settings' | 'new' | 'open';
 export function WindowBar({ action }: { action: (name: Action) => void }) {
   const { t } = useTranslation('service');
   const [menu, setMenu] = useState('');
@@ -94,7 +94,6 @@ export function WindowBar({ action }: { action: (name: Action) => void }) {
     [
       'deskHelp',
       [
-        ['deskCheck', bound('update')],
         ['deskAbout', bound('about')],
       ],
     ],

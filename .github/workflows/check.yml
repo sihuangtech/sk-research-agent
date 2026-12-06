@@ -27,7 +27,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run tauri -- build --debug --bundles nsis
-      - name: Install preview to a custom directory and verify the bundled feed
+      - name: Install preview to a custom directory and smoke-test the installed runtime
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -36,7 +36,5 @@ jobs:
           $destination = Join-Path $env:RUNNER_TEMP 'Second Moon installer test'
           $p = Start-Process $files[0].FullName -ArgumentList "/S /D=$destination" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "NSIS failed: $($p.ExitCode)" }
-          $feed = Join-Path $destination 'runtime/dist/.env.desktop.release'
-          if ((Get-FileHash $feed).Hash -ne (Get-FileHash .env.desktop.release).Hash) { throw 'Installed release config differs' }
           if (!(Test-Path (Join-Path $destination 'research-node.exe'))) { throw 'Missing Node runtime' }
           node scripts/verify-desktop-runtime.mjs (Join-Path $destination 'research-node.exe') (Join-Path $destination 'runtime')

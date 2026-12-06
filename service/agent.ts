@@ -6,10 +6,9 @@ import type { AgentMessage } from '@earendil-works/pi-agent-core';
 import { type AgentSession, SessionManager } from '@earendil-works/pi-coding-agent';
 import type { Conversation, SessionSnapshot } from '../shared/contracts.js';
 import type { Locale } from '../shared/locale.js';
-import type { ReportKind, ToolProfile } from '../shared/partner.js';
 import { Approvals, createGuard, installGuard } from './agent/guard.js';
 import { eventSummary, presentMessages } from './agent/messages.js';
-import { createResearchSession } from './agent/runtime.js';
+import { createResearchSession, type TurnOptions } from './agent/runtime.js';
 import type { Changed } from './changes.js';
 import { Checkpoints } from './checkpoints.js';
 import { DomainError } from './errors.js';
@@ -18,8 +17,10 @@ import { type SecretStore } from './providers.js';
 import type { Store } from './store.js';
 import { ExecutionAudit } from './research/audit.js';
 import { saveHandoff } from './research/handoff.js';
+import type { DesktopReveal } from './desktop/reveal.js';
 
 export { presentMessages } from './agent/messages.js';
+export type { TurnOptions } from './agent/runtime.js';
 
 interface LiveSession {
   session?: AgentSession;
@@ -30,12 +31,6 @@ interface LiveSession {
   ready: Promise<void>;
   aborting: boolean;
   audit?: ExecutionAudit;
-}
-export interface TurnOptions {
-  profile?: ToolProfile;
-  reportKind?: ReportKind;
-  /** Scheduled or follow-up turns: risky actions are refused instead of waiting for approval. */
-  unattended?: boolean;
 }
 export class ResearchAgent {
   private live = new Map<string, LiveSession>();
@@ -48,6 +43,7 @@ export class ResearchAgent {
     private secrets: SecretStore,
     private dataDir: string,
     private changed: Changed,
+    private desktopReveal: DesktopReveal,
   ) {
     this.approvals = new Approvals(changed);
     this.checkpoints = new Checkpoints(store, dataDir);
@@ -177,7 +173,13 @@ export class ResearchAgent {
         locale,
         visible,
         this.changed,
-        { profile, reportKind: options.reportKind },
+        {
+          profile,
+          workflow: options.workflow,
+          reportKind: options.reportKind,
+          reveal: options.unattended ? undefined : this.desktopReveal,
+          approvals: this.approvals,
+        },
       );
       state.session = session;
       const audit = new ExecutionAudit(this.store, projectId, id, project.path, () =>
@@ -187,6 +189,7 @@ export class ResearchAgent {
       installGuard(
         session.agent,
         createGuard({
+          workflowRoot: options.workflow ? project.path : undefined,
           approvals: this.approvals,
           sessionId: id,
           projectId,

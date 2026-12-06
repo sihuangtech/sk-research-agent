@@ -1,8 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { readdirSync, readFileSync } from 'node:fs';
-import { parseEnv } from 'node:util';
-import { validateFeed } from '../shared/distribution.ts';
 import { verifyRuntime } from './verify-desktop-runtime.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -21,7 +19,6 @@ if (env.CARGO_BUILD_TARGET || env.CARGO_TARGET_DIR)
 if (process.argv.length > 2)
   throw new Error('This release command does not accept target overrides.');
 const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
-validateFeed(parseEnv(readFileSync('.env.desktop.release', 'utf8')).DESKTOP_RELEASE_API);
 const config = mac
   ? {}
   : {
@@ -59,8 +56,6 @@ if (mac) {
     join(app, 'Contents/MacOS/research-node'),
     join(app, 'Contents/Resources/runtime'),
   );
-  const feed = join(app, 'Contents/Resources/runtime/dist/.env.desktop.release');
-  validateFeed(parseEnv(readFileSync(feed, 'utf8')).DESKTOP_RELEASE_API);
   run('codesign', ['--verify', '--deep', '--strict', app]);
   run('xcrun', ['stapler', 'validate', app]);
   run('spctl', ['--assess', '--type', 'execute', app]);

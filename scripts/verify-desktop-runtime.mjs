@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
@@ -6,13 +6,14 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseEnv } from 'node:util';
 import { setTimeout as delay } from 'node:timers/promises';
-import { validateFeed } from '../shared/distribution.ts';
 
 export async function verifyRuntime(executable, runtime) {
-  const config = parseEnv(await readFile(join(runtime, 'dist/.env.desktop.release'), 'utf8'));
-  validateFeed(config.DESKTOP_RELEASE_API);
+  // 不读取用户资料、不创建会话、不发模型请求。顺带验证安装包中的 CLI 模块和阶段表完整。
+  execFileSync(resolve(executable), [join(resolve(runtime), 'scripts/second-moon.mjs'), 'stages'], {
+    timeout: 15000,
+    stdio: 'pipe',
+  });
   const version = JSON.parse(await readFile(join(runtime, 'package.json'), 'utf8')).version;
   const data = await mkdtemp(join(tmpdir(), 'second-moon-smoke-'));
   const token = randomUUID();

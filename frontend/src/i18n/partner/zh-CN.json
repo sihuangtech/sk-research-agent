@@ -1,4 +1,6 @@
 {
+  "approval.workflowCommand": "将执行实验命令",
+  "approval.desktopReveal": "在系统文件管理器中显示此项，不打开其内容",
   "tab": "守护",
   "safeguardsTitle": "守护与恢复",
   "safeguardsDescription": "受保护的路径对第二月亮只读。每轮可能改动文件的对话开始前，会自动保存检查点，随时可以恢复。",

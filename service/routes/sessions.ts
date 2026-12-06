@@ -2,7 +2,9 @@ import { z } from 'zod';
 import { requestLocale } from '../errors.js';
 
 import { id, type RouteContext } from './context.js';
+import { registerWorkflow } from './workflow.js';
 export function registerSessions(context: RouteContext) {
+  registerWorkflow(context);
   const { app, agent } = context;
   app.post('/api/sessions', async (request) => {
     const v = z

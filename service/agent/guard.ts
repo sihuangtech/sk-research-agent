@@ -5,6 +5,7 @@ import type { Approval, ApprovalReason } from '../../shared/partner.js';
 import type { Changed } from '../changes.js';
 import { message } from '../errors.js';
 import { insidePath } from '../research/workspace.js';
+import { workflowFileAllowed } from './workflow-guard.js';
 
 const shellTools = new Set(['bash', 'powershell', 'research_job']);
 const fileTools = new Set(['write', 'edit']);
@@ -83,6 +84,7 @@ export class Approvals {
 }
 
 export interface GuardOptions {
+  workflowRoot?: string;
   approvals: Approvals;
   sessionId: string;
   projectId: string;
@@ -99,12 +101,19 @@ export function createGuard(options: GuardOptions) {
     signal?: AbortSignal,
   ): Promise<BeforeToolCallResult | undefined> => {
     const tool = context.toolCall.name;
-    const verdict = classify(tool, context.args, options.protectedPaths);
+    const verdict =
+      classify(tool, context.args, options.protectedPaths) ||
+      (options.workflowRoot && shellTools.has(tool) ? 'workflowCommand' : null);
     const deny = (code: 'guardProtected' | 'guardDenied' | 'guardUnattended') => ({
       block: true,
       reason: message(code, options.locale),
     });
     if (verdict === 'blocked') return deny('guardProtected');
+    if (
+      options.workflowRoot &&
+      !(await workflowFileAllowed(options.workflowRoot, tool, context.args, options.protectedPaths))
+    )
+      return deny('guardDenied');
     if (verdict) {
       if (options.unattended) return deny('guardUnattended');
       const input = context.args as { command?: string; path?: string };

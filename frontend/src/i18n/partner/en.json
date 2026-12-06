@@ -1,4 +1,6 @@
 {
+  "approval.workflowCommand": "Run an experiment command",
+  "approval.desktopReveal": "Show this item in the system file manager without opening it",
   "tab": "Safeguards",
   "safeguardsTitle": "Safeguards and restore",
   "safeguardsDescription": "Second Moon can read protected paths but never change them. Before every turn that may change files, a checkpoint is saved that you can restore at any time.",

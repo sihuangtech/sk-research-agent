@@ -7,8 +7,9 @@ export interface SecretStore {
   remove(id: string): Promise<void>;
 }
 export class KeychainSecrets implements SecretStore {
+  constructor(private readonly namespace = 'cn.skstudio.agentic-research') {}
   private entry(id: string) {
-    return new AsyncEntry('cn.skstudio.agentic-research', id);
+    return new AsyncEntry(this.namespace, id);
   }
   get(id: string) {
     return this.entry(id).getPassword();

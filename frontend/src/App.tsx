@@ -2,10 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import { WindowBar, type Action } from './desktop/WindowBar';
 import { desktop, windows } from './desktop/platform';
-import { checkUpdates } from './desktop/UpdateNotice';
-import WorkbenchLayout from './components/WorkbenchLayout';
-import AlertCards from './components/AlertCards';
-import ProjectDialog from './components/ProjectDialog';
+import WorkbenchLayout from './components/workspace/WorkbenchLayout';
+import AlertCards from './components/agent/AlertCards';
+import ProjectDialog from './components/workspace/ProjectDialog';
 import SettingsDialog from './components/settings/SettingsDialog';
 import { useWorkbench, WorkbenchProvider } from './state/WorkbenchContext';
 
@@ -36,11 +35,6 @@ function Workbench() {
       setSnapshot(null);
     }
     if (name === 'open') void chooseProject();
-    if (name === 'update') {
-      setSettings(false);
-      setAbout(0);
-      checkUpdates();
-    }
   };
   const action = useCallback((name: Action) => handler.current(name), []);
   useEffect(() => {

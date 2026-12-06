@@ -29,7 +29,8 @@
     "frontend:build": "npm --workspace frontend run build",
     "desktop:sidecar": "node scripts/package-sidecar.mjs",
     "desktop:before-dev": "npm run desktop:sidecar && npm run frontend:dev",
-    "desktop:prepare": "npm run build && npm run desktop:sidecar"
+    "desktop:prepare": "npm run build && npm run desktop:sidecar",
+    "research": "node scripts/second-moon.mjs"
   },
   "repository": {
     "type": "git",
@@ -63,7 +64,6 @@
     "i18next": "^26.7.2",
     "open": "^11.0.4",
     "typebox": "^1.4.8",
-    "undici": "8.12.2",
     "unpdf": "^1.9.1",
     "zod": "^4.6.7"
   },
@@ -72,5 +72,8 @@
       "dompurify": "3.4.17"
     },
     "undici": "8.12.2"
+  },
+  "bin": {
+    "second-moon": "scripts/second-moon.mjs"
   }
 }

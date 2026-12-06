@@ -87,6 +87,7 @@ export interface ChatMessage {
   role: string;
   text: string;
   toolName?: string;
+  hasToolCalls?: boolean;
   isError?: boolean;
 }
 export interface SessionSnapshot {

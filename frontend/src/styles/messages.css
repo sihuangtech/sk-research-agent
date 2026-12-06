@@ -27,7 +27,7 @@
   color: var(--ink, #b8c2d0);
 }
 .markdown {
-  font-size: 13px;
+  font-size: var(--message-text-size, 13px);
   line-height: 1.9;
   color: var(--ink, #d2d5dc);
 }
@@ -37,7 +37,7 @@
 .markdown h1,
 .markdown h2,
 .markdown h3 {
-  font-size: 16px;
+  font-size: calc(var(--message-text-size, 13px) + 3px);
   margin: 20px 0 10px;
 }
 .markdown ul,
@@ -62,7 +62,7 @@
   color: var(--subtle, #9fa9ad);
 }
 .markdown code {
-  font-size: 11px;
+  font-size: calc(var(--message-text-size, 13px) - 2px);
   background: var(--paper, #14161a);
   padding: 2px 4px;
   border-radius: 4px;

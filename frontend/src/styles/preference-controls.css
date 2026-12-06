@@ -1,0 +1,52 @@
+.reading-preference h3 label {
+  color: inherit;
+  font: inherit;
+}
+.preference-size,
+.preference-switch-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.preference-size span {
+  min-width: 4ch;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.preference-size input[type="range"] {
+  width: clamp(65px, 12vw, 120px);
+  padding: 0;
+  accent-color: var(--accent);
+}
+.preference-size input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.preference-switch {
+  flex: none;
+  width: 36px;
+  height: 22px;
+  padding: 3px;
+  border: 1px solid var(--muted);
+  border-radius: 16px;
+  background: var(--paper);
+  display: flex;
+  align-items: center;
+}
+.preference-switch::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.preference-switch[aria-checked="true"] {
+  justify-content: flex-end;
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.preference-switch[aria-checked="true"]::after {
+  background: var(--paper, #191a1d);
+}

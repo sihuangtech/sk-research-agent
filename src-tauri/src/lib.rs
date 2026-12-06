@@ -173,6 +173,8 @@ pub fn run() {
                 data_dir.to_string_lossy().into_owned(),
                 "--parent-pid".into(),
                 std::process::id().to_string(),
+                // 仅正式桌面宿主声明文件管理器能力；后端还会校验父进程，并要求用户逐次批准。
+                "--desktop-reveal".into(),
             ];
             let (mut events, child) = app
                 .shell()

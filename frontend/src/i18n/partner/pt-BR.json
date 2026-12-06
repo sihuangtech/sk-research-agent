@@ -1,4 +1,6 @@
 {
+  "approval.workflowCommand": "Executar um comando de experimento",
+  "approval.desktopReveal": "Mostrar este item no gerenciador de arquivos do sistema sem abri-lo",
   "tab": "Proteção",
   "safeguardsTitle": "Proteção e restauração",
   "safeguardsDescription": "O Second Moon pode ler caminhos protegidos, mas nunca alterá-los. Antes de cada turno que possa mudar arquivos, um ponto de restauração é salvo.",

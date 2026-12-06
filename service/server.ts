@@ -21,11 +21,14 @@ import { registerResearch } from './routes/research.js';
 import { createScheduler } from './scheduler.js';
 import { Store } from './store.js';
 import { recoverExecutionEvents } from './research/recovery.js';
+import { DesktopReveal, type RevealAdapter } from './desktop/reveal.js';
+import { z } from 'zod';
 export async function createServer(options: {
   dataDir: string;
   token: string;
   secrets?: SecretStore;
   scheduler?: boolean;
+  revealItem?: RevealAdapter;
 }) {
   if (options.token.length < 24) throw new DomainError('tokenTooShort');
   const app = Fastify({ logger: false, bodyLimit: 3_000_000 });
@@ -36,11 +39,18 @@ export async function createServer(options: {
   const feed = createChangeFeed((notice) => events.emit('change', notice));
   const { changed } = feed;
   const jobs = new Jobs(store, changed);
-  const agent = new ResearchAgent(store, jobs, secrets, options.dataDir, changed);
+  const desktopReveal = new DesktopReveal(store, options.revealItem);
+  const agent = new ResearchAgent(store, jobs, secrets, options.dataDir, changed, desktopReveal);
   await jobs.recover();
   await agent.recover();
   await recoverExecutionEvents(store);
   await registerSecurity(app, options.token);
+  // HTTP 仅设置设备开关，不提供「直接显示某条路径」的路由。实际请求须来自互动对话并逐次审批。
+  app.get('/api/desktop/file-manager', () => desktopReveal.state());
+  app.put('/api/desktop/file-manager', async (request) => {
+    const { enabled } = z.object({ enabled: z.boolean() }).strict().parse(request.body);
+    return desktopReveal.set(enabled);
+  });
   registerEvents(app, events);
   const context = { app, store, jobs, agent, secrets, changed };
   registerOverview(context);

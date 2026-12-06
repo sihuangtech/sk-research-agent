@@ -9,7 +9,6 @@ pub fn install(app: &AppHandle, t: &HashMap<String, String>) -> tauri::Result<()
         MenuItem::with_id(app, id, &t[key], true, shortcut)
     };
     let about = action("desktop-about", "deskAbout", None)?;
-    let update = action("desktop-update", "deskCheck", None)?;
     let settings = action("desktop-settings", "deskSettings", Some("Cmd+,"))?;
     let app_menu = Submenu::with_items(
         app,
@@ -17,7 +16,6 @@ pub fn install(app: &AppHandle, t: &HashMap<String, String>) -> tauri::Result<()
         true,
         &[
             &about,
-            &update,
             &settings,
             &Native::separator(app)?,
             &Native::hide(app, Some(&t["deskHide"]))?,

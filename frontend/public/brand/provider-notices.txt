@@ -1,0 +1,38 @@
+Second Moon — provider icon notices
+
+The provider chooser uses the independent @lobehub/icons-static-svg icon
+collection by LobeHub and @primer/octicons-react by GitHub (CopilotIcon).
+Both are imported directly from npm; no externally hosted images are fetched
+when the chooser opens. The marks identify supported products, not sponsorship.
+商标图形用于识别可连接的服务；不表示第二月亮获得厂商背书或与厂商有关联。
+
+https://github.com/lobehub/lobe-icons
+https://github.com/primer/octicons
+Google and Gemini are trademarks of Google LLC. OpenAI and ChatGPT are
+trademarks of OpenAI. Groq is a trademark of Groq LLC and/or its affiliates.
+Second Moon is not affiliated with or endorsed by Groq LLC; no Groq logo is used.
+Other marks are the property of their respective owners. The icon libraries'
+licenses do not grant additional trademark rights.
+
+MIT License
+
+Copyright (c) 2023 LobeHub
+Copyright (c) 2026 GitHub Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

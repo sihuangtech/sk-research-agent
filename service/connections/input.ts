@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { presetById, presetModels } from './catalog.js';
+import { presetById, presetEndpoint, presetModels } from './catalog.js';
 import { DomainError } from '../errors.js';
 import type { Provider } from '../../shared/contracts.js';
 
@@ -21,7 +21,7 @@ const inputSchema = z.object({
   maxTokens: z.number().int().min(128).max(2000000).default(8192),
   reasoning: z.boolean().default(false),
   vision: z.boolean().default(false),
-  apiKey: z.string().max(20000).optional(),
+  apiKey: z.string().trim().max(20000).optional(),
   clearKey: z.boolean().optional(),
 });
 export async function providerInput(body: unknown, old?: Provider) {
@@ -35,7 +35,9 @@ export async function providerInput(body: unknown, old?: Provider) {
   const selected = models.find((m) => m.id === input.model);
   const model = selected || (!input.model ? models[0] : undefined);
   const baseUrl =
-    preset?.group !== 'local' && preset ? preset.baseUrl : input.baseUrl || preset?.baseUrl;
+    preset && preset.group !== 'local'
+      ? await presetEndpoint(preset, model?.id || input.model)
+      : input.baseUrl || preset?.baseUrl;
   if (!baseUrl) throw new DomainError('invalidApiUrl');
   const url = new URL(baseUrl);
   if (

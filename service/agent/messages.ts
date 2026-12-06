@@ -43,6 +43,10 @@ export function presentMessages(messages: AgentMessage[], locale: Locale = 'zh-C
         role: event === null ? m.role : 'event',
         text: event ?? (text || m.errorMessage || ''),
         toolName: m.toolName,
+        // 正文导出不能把“正在调用工具”的中间消息当作论文末稿。
+        ...(Array.isArray(m.content) && m.content.some((c) => c.type === 'toolCall')
+          ? { hasToolCalls: true }
+          : {}),
         isError: m.isError || Boolean(m.errorMessage),
       };
     })

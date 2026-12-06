@@ -7,18 +7,23 @@ import { request } from '../../api';
 import { formatError } from '../../i18n';
 import ModelFields from './ModelFields';
 import OAuthLogin from './OAuthLogin';
-import ConnectionLinks from './ConnectionLinks';
+import ConnectionEditorHeading from './ConnectionEditorHeading';
+import { ConnectionCheckStatus } from './ConnectionLedger';
+import { canTestConnection, draftChanged } from './connectionState';
+import type { ConnectionChecks } from './useConnectionChecks';
 
 export default function ConnectionEditor({
   provider,
   preset,
   onSaved,
   onRemoved,
+  checks,
 }: {
   provider?: Provider;
   preset?: ProviderPreset;
   onSaved: () => Promise<void>;
-  onRemoved: () => void;
+  onRemoved: (id: string) => void;
+  checks: ConnectionChecks;
 }) {
   const { t } = useTranslation('settings');
   const [saved, setSaved] = useState(provider);
@@ -44,7 +49,9 @@ export default function ConnectionEditor({
   const [error, setError] = useState<unknown>('');
   const [autoLogin, setAutoLogin] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const oauth = preset?.authMethod === 'oauth';
+  const oauth = (preset?.authMethod || saved?.authMethod) === 'oauth';
+  const dirty = !saved || draftChanged(draft, saved, apiKey);
+  const testing = saved && checks.current(saved)?.status === 'testing';
   useEffect(() => {
     if (!preset || oauth) return;
     let cancelled = false;
@@ -88,6 +95,7 @@ export default function ConnectionEditor({
         { ...draft, apiKey: apiKey || undefined },
       );
       setSaved(next);
+      checks.clear(next.id);
       setDraft(next);
       setApiKey('');
       setMessage(t('saved'));
@@ -95,7 +103,7 @@ export default function ConnectionEditor({
       await onSaved();
     });
   }
-  async function loadModels(target = saved) {
+  async function loadModels(target = saved, afterLogin = false) {
     if (!target) {
       setMessage(t('saveBeforeRefresh'));
       return;
@@ -103,10 +111,10 @@ export default function ConnectionEditor({
     const values = await request<ModelChoice[]>(`/providers/${target.id}/models`);
     setModels(values);
     if (!values.length) throw new Error(t('noModels'));
-    if (oauth && !values.some((m) => m.id === draft.model)) {
+    if (oauth && afterLogin && !values.some((m) => m.id === target.model)) {
       const first = values[0];
       const updated = await request<Provider>(`/providers/${target.id}`, 'PUT', {
-        ...draft,
+        ...target,
         model: first.id,
         contextWindow: first.contextWindow,
         maxTokens: first.maxTokens,
@@ -123,40 +131,22 @@ export default function ConnectionEditor({
     const data = await request<Overview>('/overview');
     const current = data.providers.find((p) => p.id === saved?.id);
     if (current) {
+      checks.clear(current.id);
       setSaved(current);
-      await act(() => loadModels(current));
+      setDraft(current);
+      await act(() => loadModels(current, true));
     }
   }
   return (
     <>
-      <header className="settings-heading connection-heading">
-        <span className="provider-monogram large">{(preset?.name || draft.name || '+')[0]}</span>
-        <div>
-          <h2>{preset?.name || t('custom')}</h2>
-          <span className="connection-badge">{t(preset?.billing || 'api')}</span>
-        </div>
-      </header>
-      <div className="connection-explainer">
-        <p>
-          {t(
-            oauth
-              ? 'subscriptionHint'
-              : preset?.billing === 'coding-plan'
-                ? 'planHint'
-                : preset?.billing === 'local'
-                  ? 'localHint'
-                  : 'apiHint',
-          )}
-        </p>
-        {preset?.interactiveOnly && <small>{t('interactiveOnly')}</small>}
-        {preset && <ConnectionLinks preset={preset} act={act} />}
-      </div>
+      <ConnectionEditorHeading provider={saved || draft} preset={preset} act={act} />
       {saved?.accountLabel && (
         <p className="account-identity">
           {t('account')}: {saved.accountLabel} <small>· {saved.id.slice(0, 8)}</small>
         </p>
       )}
       <form className="connection-form" onSubmit={(e) => void save(e)}>
+        <h3 className="connection-details-label">{t('connectionDetails')}</h3>
         <label>
           {t('name')}
           <input
@@ -168,7 +158,9 @@ export default function ConnectionEditor({
         </label>
         {!oauth && (
           <label>
-            {t(preset?.billing === 'coding-plan' ? 'planKey' : 'apiKey')}
+            {t(
+              preset?.billing === 'coding-plan' || preset?.id === 'poe-plan' ? 'planKey' : 'apiKey',
+            )}
             <input
               type="password"
               autoComplete="new-password"
@@ -208,22 +200,20 @@ export default function ConnectionEditor({
           {saved && (
             <button
               type="button"
-              disabled={busy || !draft.model || (oauth && !saved.hasKey)}
-              onClick={() =>
-                void act(async () => {
-                  const result = await request<{ latencyMs: number }>(
-                    `/providers/${saved.id}/test`,
-                    'POST',
-                  );
-                  setMessage(t('testSuccess', { latency: result.latencyMs }));
-                })
-              }
+              disabled={busy || testing || dirty || !canTestConnection(saved)}
+              aria-describedby="connection-test-hint"
+              onClick={() => void checks.test(saved)}
             >
               {t('test')}
             </button>
           )}
         </div>
-        {saved && <small className="muted">{t('testHint')}</small>}
+        {saved && (
+          <div className="connection-test-result">
+            {!dirty && <ConnectionCheckStatus provider={saved} checks={checks} />}
+            <small id="connection-test-hint">{t(dirty ? 'saveBeforeTest' : 'testHint')}</small>
+          </div>
+        )}
       </form>
       {oauth && saved && (
         <OAuthLogin
@@ -256,7 +246,9 @@ export default function ConnectionEditor({
                     `/providers/${saved.id}/logout`,
                     'POST',
                   );
-                  setSaved({ ...saved, hasKey: false });
+                  checks.clear(saved.id);
+                  setSaved({ ...saved, hasKey: false, accountLabel: undefined });
+                  setDraft((d) => ({ ...d, hasKey: false, accountLabel: undefined }));
                   setMessage(t(oauth && !result.revoked ? 'localSignOut' : 'disconnected'));
                   await onSaved();
                 })
@@ -274,7 +266,7 @@ export default function ConnectionEditor({
               }
               void act(async () => {
                 await request(`/providers/${saved.id}`, 'DELETE');
-                onRemoved();
+                onRemoved(saved.id);
               });
             }}
           >

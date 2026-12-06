@@ -2,6 +2,7 @@ import { isTauri } from '@tauri-apps/api/core';
 import { useCallback, useRef, useState } from 'react';
 import type { Alert } from '../../../shared/partner';
 import { i18n } from '../i18n';
+import { deskPreferences } from './useDeskPreference';
 
 export type ShownAlert = Alert & { id: number };
 const keep = 4;
@@ -43,7 +44,8 @@ export function useAlerts(openSessionId: () => string) {
       const away = document.hidden || !document.hasFocus();
       const shown: ShownAlert[] = [];
       for (const alert of incoming) {
-        if (away) void notifySystem(alert);
+        // 只关闭操作系统通知，不吞掉应用内消息，更不会替用户同意待审批的操作。
+        if (away && deskPreferences.read('desktopAlerts') === 'on') void notifySystem(alert);
         // The researcher is already watching this conversation finish.
         const watching = !away && alert.sessionId === openSessionId();
         if (watching && (alert.kind === 'turnFinished' || alert.kind === 'turnFailed')) continue;

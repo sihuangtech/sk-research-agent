@@ -1,13 +1,12 @@
-import { CircleUserRound, Globe2, Info, ShieldCheck, X } from 'lucide-react';
-import info from '../../../../package.json';
-import { preference, setAppearance, type Appearance } from '../../desktop/appearance';
-import { windows } from '../../desktop/platform';
+import { ChevronRight, Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Provider } from '../../../../shared/contracts';
-import LanguageSwitcher from '../LanguageSwitcher';
+import { windows } from '../../desktop/platform';
 import Connections from './Connections';
-import { defaultConnectionKey, preferredConnection } from '../../preferences';
+import SettingsContent from './SettingsContent';
+import { useSettingsPages, type PageId, type Entry } from './useSettingsPages';
+import '../../styles/settings-center.css';
 
 export default function SettingsDialog({
   about,
@@ -21,181 +20,205 @@ export default function SettingsDialog({
   onSaved: () => Promise<void>;
 }) {
   const { t } = useTranslation('settings');
-  const { t: d } = useTranslation('service');
-  const [theme, setTheme] = useState(preference);
-  const [section, setSection] = useState<'connections' | 'general' | 'privacy' | 'about'>(
-    about ? 'about' : 'connections',
-  );
+  const pages = useSettingsPages();
+  const [section, setSection] = useState<PageId>(about ? 'about' : 'general');
+  const [query, setQuery] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
   const content = useRef<HTMLDivElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const active = pages.find((p) => p.id === section)!;
+  const term = query.trim().toLocaleLowerCase();
+  const results: { page: (typeof pages)[number]; item: Entry }[] = term
+    ? pages.flatMap((page) => {
+        const items = page.items.filter((item) => item.label.toLocaleLowerCase().includes(term));
+        return items.length
+          ? items.map((item) => ({ page, item }))
+          : page.label.toLocaleLowerCase().includes(term)
+            ? [{ page, item: { label: page.label } }]
+            : [];
+      })
+    : [];
   const navigate = () => {
     content.current?.scrollTo({ top: 0 });
     content.current?.focus({ preventScroll: true });
   };
-  const [defaultId, setDefaultId] = useState(preferredConnection);
+  function go(id: PageId, anchor?: string) {
+    setSection(id);
+    setQuery('');
+    // 等 React 挂载目标页再定位；只接受内建索引键，绝不把用户搜索文字拼进选择器。
+    requestAnimationFrame(() => {
+      const row = anchor && content.current?.querySelector<HTMLElement>(`[data-pref="${anchor}"]`);
+      if (!row) {
+        navigate();
+        return;
+      }
+      row.scrollIntoView({ block: 'nearest' });
+      (row.querySelector<HTMLElement>('button:not(:disabled),select,input') || row).focus({
+        preventScroll: true,
+      });
+    });
+  }
   useEffect(() => {
-    const focus = document.activeElement as HTMLElement | null;
+    const original = document.activeElement as HTMLElement | null;
+    const el = dialog.current;
+    // Windows 使用自绘标题栏，不可把整个窗口变成原生模态；仅冻结同级工作台并在关闭时恢复。
     const peers = windows
-      ? Array.from(dialog.current?.parentElement?.children ?? []).filter(
-          (el): el is HTMLElement =>
-            el instanceof HTMLElement && el !== dialog.current && !el.inert,
+      ? Array.from(el?.parentElement?.children ?? []).filter(
+          (peer): peer is HTMLElement => peer instanceof HTMLElement && peer !== el && !peer.inert,
         )
       : [];
-    if (windows) {
-      peers.forEach((el) => {
-        el.inert = true;
-      });
-      dialog.current?.show();
-      dialog.current?.querySelector<HTMLButtonElement>('nav button.active')?.focus();
-    } else dialog.current?.showModal();
+    peers.forEach((peer) => {
+      peer.inert = true;
+    });
+    if (windows) el?.show();
+    else el?.showModal();
+    el?.querySelector<HTMLButtonElement>('nav [aria-current="page"]')?.focus({
+      preventScroll: true,
+    });
     return () => {
-      peers.forEach((el) => {
-        el.inert = false;
+      peers.forEach((peer) => {
+        peer.inert = false;
       });
-      dialog.current?.close();
-      focus?.focus();
+      el?.close();
+      original?.focus({ preventScroll: true });
     };
   }, []);
-  const sections = [
-    { id: 'general', label: t('general'), icon: Globe2 },
-    { id: 'connections', label: t('connections'), icon: CircleUserRound },
-    { id: 'privacy', label: t('privacy'), icon: ShieldCheck },
-    { id: 'about', label: d('deskAbout'), icon: Info },
-  ] as const;
+  const intro =
+    section === 'general'
+      ? 'generalIntro'
+      : section === 'conversation'
+        ? 'conversationIntro'
+        : section === 'reading'
+          ? 'readingIntro'
+          : section === 'privacy'
+            ? 'privacyIntro'
+            : null;
   return (
     <dialog
       ref={dialog}
-      className="settings-dialog"
+      className="settings-dialog settings-center"
       aria-labelledby="settings-title"
-      onKeyDown={(event) => {
-        if (windows && event.key === 'Escape') onClose();
-      }}
-      onCancel={(event) => {
-        event.preventDefault();
+      onCancel={(e) => {
+        e.preventDefault();
         onClose();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          if (query) {
+            setQuery('');
+            search.current?.focus();
+          } else onClose();
+        }
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'f') {
+          e.preventDefault();
+          search.current?.focus();
+          search.current?.select();
+        }
       }}
     >
       <aside className="settings-nav">
-        <div className="settings-brand">
+        <div className="settings-signature">
           <img src="/brand/app-icon.png?v=2" alt="" />
-          <span>{t('workspaceSettings')}</span>
+          <h2 id="settings-title">{t('title')}</h2>
         </div>
-        <h2 id="settings-title">{t('title')}</h2>
+        <label className="settings-find">
+          <Search size={15} aria-hidden="true" />
+          <input
+            ref={search}
+            type="search"
+            value={query}
+            aria-label={t('findSetting')}
+            placeholder={t('findSetting')}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && results[0])
+                go(
+                  results[0].page.id,
+                  'anchor' in results[0].item ? results[0].item.anchor : undefined,
+                );
+            }}
+          />
+        </label>
         <nav aria-label={t('title')}>
-          {sections.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              className={section === id ? 'active' : ''}
-              aria-current={section === id ? 'page' : undefined}
-              onClick={() => {
-                setSection(id);
-                navigate();
-              }}
-            >
-              <Icon size={17} />
-              {label}
-            </button>
+          {pages.map((p, i) => (
+            <div key={p.id}>
+              {p.group !== pages[i - 1]?.group && <div className="nav-group-label">{p.group}</div>}
+              <button
+                className={section === p.id && !term ? 'active' : ''}
+                aria-current={section === p.id && !term ? 'page' : undefined}
+                onClick={() => go(p.id)}
+              >
+                <p.icon size={17} aria-hidden="true" />
+                {p.label}
+              </button>
+            </div>
           ))}
         </nav>
-        <div className="settings-nav-foot">
-          <span className="settings-dot" />
-          {t('localFirst')}
-        </div>
-      </aside>
-      <button className="settings-close" onClick={onClose} aria-label={t('close')}>
-        <X size={19} />
-      </button>
-      <div className="settings-content" ref={content} tabIndex={-1}>
-        {section === 'connections' && (
-          <Connections providers={providers} onSaved={onSaved} onNavigate={navigate} />
-        )}
-        {section === 'about' && (
-          <header className="settings-heading">
-            <img width={56} height={56} src="/brand/app-icon.png?v=2" alt="" />
-            <h2>{d('windowTitle')}</h2>
-            <p>{info.version} · GPL-3.0-only</p>
-          </header>
-        )}
-        {section === 'general' && (
-          <>
-            <header className="settings-heading">
-              <span className="eyebrow">{t('workspaceSettings')}</span>
-              <h2>{t('general')}</h2>
-              <p>{t('generalIntro')}</p>
-            </header>
-            <div className="settings-row">
-              <div>
-                <h3>{t('language')}</h3>
-                <p>{t('languageHint')}</p>
-              </div>
-              <LanguageSwitcher />
-            </div>
-            <div className="settings-row">
-              <div>
-                <h3>{t('defaultConnection')}</h3>
-                <p>{t('defaultHint')}</p>
-              </div>
-              <select
-                value={defaultId}
-                aria-label={t('defaultConnection')}
-                onChange={(event) => {
-                  setDefaultId(event.target.value);
-                  localStorage.setItem(defaultConnectionKey, event.target.value);
-                  window.dispatchEvent(new Event('second-moon-preferences'));
-                }}
-              >
-                <option value="">{t('lastSelected')}</option>
-                {providers.map((p) => (
+        <select
+          className="compact-page-picker"
+          aria-label={t('title')}
+          value={section}
+          onChange={(e) => go(e.target.value as PageId)}
+        >
+          {Array.from(new Set(pages.map((p) => p.group))).map((group) => (
+            <optgroup key={group} label={group}>
+              {pages
+                .filter((p) => p.group === group)
+                .map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.name}
+                    {p.label}
                   </option>
                 ))}
-              </select>
-            </div>
-            <div className="settings-row">
-              <div>
-                <h3>{t('appearance')}</h3>
-              </div>
-              <select
-                aria-label={t('appearance')}
-                value={theme}
-                onChange={(e) => {
-                  const next = e.target.value as Appearance;
-                  setAppearance(next);
-                  setTheme(next);
-                }}
-              >
-                {(['Light', 'Dark', 'System'] as const).map((v) => (
-                  <option key={v} value={v}>
-                    {d(`desk${v}`)}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </>
-        )}
-        {section === 'privacy' && (
-          <>
-            <header className="settings-heading">
-              <span className="eyebrow">{t('localFirst')}</span>
-              <h2>{t('privacy')}</h2>
-              <p>{t('privacyIntro')}</p>
-            </header>
-            {(
-              [
-                'credentialSafety',
-                'networkBoundary',
-                'executionBoundary',
-                'billingBoundary',
-              ] as const
-            ).map((key) => (
-              <div className="settings-policy" key={key}>
-                <ShieldCheck size={18} />
-                <p>{t(key)}</p>
-              </div>
-            ))}
-          </>
-        )}
+            </optgroup>
+          ))}
+        </select>
+      </aside>
+      <div className="settings-main">
+        <div className="settings-toolbar">
+          <span>{term ? t('title') : active.group}</span>
+          <ChevronRight size={13} />
+          <strong>{term ? t('findSetting') : active.label}</strong>
+          <button className="settings-close" onClick={onClose} aria-label={t('close')}>
+            <X size={18} />
+          </button>
+        </div>
+        <div className="settings-content" ref={content} tabIndex={-1}>
+          {term ? (
+            <section className="settings-results">
+              <h2>{t('findSetting')}</h2>
+              {results.length === 0 && <p role="status">{t('noSettings')}</p>}
+              {results.map(({ page, item }) => (
+                <button
+                  key={page.id + item.label}
+                  onClick={() => go(page.id, 'anchor' in item ? item.anchor : undefined)}
+                >
+                  <page.icon size={16} />
+                  <span>
+                    {item.label}
+                    <small>{page.label}</small>
+                  </span>
+                  <ChevronRight size={15} />
+                </button>
+              ))}
+            </section>
+          ) : null}
+          {/* 搜索是临时覆盖层：清空查询后，未保存的连接表单和当前目录位置仍在。 */}
+          <div hidden={Boolean(term)}>
+            {section === 'connections' ? (
+              <Connections providers={providers} onSaved={onSaved} onNavigate={navigate} />
+            ) : (
+              <>
+                <header className="settings-heading">
+                  <h2>{active.label}</h2>
+                  {intro && <p>{t(intro)}</p>}
+                </header>
+                <SettingsContent page={section} onClose={onClose} />
+              </>
+            )}
+          </div>
+        </div>
       </div>
     </dialog>
   );

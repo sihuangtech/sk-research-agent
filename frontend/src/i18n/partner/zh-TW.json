@@ -1,4 +1,6 @@
 {
+  "approval.workflowCommand": "將執行實驗指令",
+  "approval.desktopReveal": "在系統檔案管理員中顯示此項目，不開啟其內容",
   "tab": "守護",
   "safeguardsTitle": "守護與還原",
   "safeguardsDescription": "受保護的路徑對第二月亮唯讀。每輪可能變更檔案的對話開始前，會自動儲存檢查點，隨時可以還原。",

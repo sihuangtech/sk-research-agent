@@ -6,7 +6,14 @@
  */
 export type ToolProfile = 'full' | 'review' | 'report';
 
-export type ApprovalReason = 'destructive' | 'environment' | 'network' | 'protected' | 'privilege';
+export type ApprovalReason =
+  | 'workflowCommand'
+  | 'destructive'
+  | 'environment'
+  | 'network'
+  | 'protected'
+  | 'privilege'
+  | 'desktopReveal';
 export interface Approval {
   id: string;
   sessionId: string;

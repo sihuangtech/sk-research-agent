@@ -23,14 +23,18 @@ export class ConnectionCredentials implements CredentialStore {
   async read(providerId: string): Promise<Credential | undefined> {
     if (providerId !== this.sdkId) return;
     const raw = await this.secrets.get(this.id);
-    if (!raw) return;
+    if (!raw?.trim()) return;
     try {
       const value = JSON.parse(raw);
-      if (value.type === 'oauth' || value.type === 'api_key') return value;
+      if (value?.type === 'oauth') return value;
+      if (value?.type === 'api_key')
+        return typeof value.key === 'string' && value.key.trim()
+          ? { type: 'api_key', key: value.key.trim() }
+          : undefined;
     } catch {
       /* Existing API keys are stored verbatim. */
     }
-    return { type: 'api_key', key: raw };
+    return { type: 'api_key', key: raw.trim() };
   }
   async list() {
     const credential = await this.read(this.sdkId);

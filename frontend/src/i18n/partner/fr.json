@@ -1,4 +1,6 @@
 {
+  "approval.workflowCommand": "Exécuter une commande expérimentale",
+  "approval.desktopReveal": "Afficher cet élément dans le gestionnaire de fichiers du système sans l’ouvrir",
   "tab": "Protection",
   "safeguardsTitle": "Protection et restauration",
   "safeguardsDescription": "Second Moon peut lire les chemins protégés mais jamais les modifier. Avant chaque tour susceptible de modifier des fichiers, un point de restauration est enregistré.",

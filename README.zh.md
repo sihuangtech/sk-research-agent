@@ -53,15 +53,26 @@
 接入入口按供应商归类：OpenAI 下提供 ChatGPT 登录与 API Key；Kimi 下集中展示账号登录、Coding Plan 密钥与 Moonshot API。Coding Plan 是额度与计费方式，不是另一种认证方式。只有一种接入方式的供应商会直接打开配置页。
 
 - **账号登录**：ChatGPT、GitHub Copilot、Kimi Code。通过系统浏览器授权，无需复制其他工具的登录文件；支持多个独立连接、重新登录与退出。
-- **Coding Plan**：智谱/Z.AI、Kimi Code、MiniMax、阿里云百炼/Qwen 和 Xiaomi MiMo 的已配置套餐入口。使用对应套餐及地区的专用密钥，不会自动改走普通 API。
+- **套餐密钥**：智谱/Z.AI、Kimi Code、MiniMax、阿里云百炼/Qwen 和 Xiaomi MiMo。[千问 Token Plan](https://docs.qwencloud.com/token-plan/overview) 将个人与团队套餐、中国内地与国际入口分别列出，使用对应密钥；[MiMo](https://platform.xiaomimimo.com/token-plan/) 支持中国内地、阿姆斯特丹和新加坡三个套餐端点。
+- **OpenCode Go**：填写 Go 工作区密钥，按模型连接对应的 Go 端点。第二月亮不会切换到 Zen；但如果在 [OpenCode Console](https://opencode.ai/docs/console/go/) 开启了 **Extra Usage**，用完额度后 OpenCode 可能继续扣工作区余额，Go Teams 默认开启此项。
+- **Poe 点数**：填写[自己的 Poe API Key](https://poe.com/api/keys)，通过 [Poe 接口](https://creator.poe.com/docs/external-applications/openai-compatible-api) 使用账号订阅或另购的点数，不会使用模型原厂的 API 余额。这不是浏览器 OAuth 登录；预填模型来自 [Poe 的工具调用指南](https://creator.poe.com/docs/external-applications/tool-calling)。
 - **按量 API**：OpenAI、Anthropic、Google Gemini、DeepSeek、xAI、OpenRouter、Mistral、Groq、Moonshot、百炼、智谱、MiniMax、硅基流动、火山方舟与 MiMo，也可手动填写兼容接口。
 - **本地服务**：Ollama、LM Studio 或自定义服务地址。模型服务需要自行启动。
 
-ChatGPT 使用 [OpenAI 面向本地开源应用的订阅授权](https://developers.openai.com/siwc/token-sharing-open-source)，登录后获取该账号可选的模型；实际资格、共享额度和限制以授权页面与 [ChatGPT 用量设置](https://chatgpt.com/settings/usage) 为准，不是无限额度，也不会自动切换到付费 API。不是每个厂商的聊天订阅都允许第三方使用：本版不提供 Claude/Gemini 的订阅登录，不会把它们的 API 配置标为会员额度。
+ChatGPT 使用 [OpenAI 面向本地开源应用的订阅授权](https://developers.openai.com/siwc/token-sharing-open-source)，登录后获取该账号可选的模型；实际资格、共享额度和限制以授权页面与 [ChatGPT 用量设置](https://chatgpt.com/settings/usage) 为准。ChatGPT、Copilot、Kimi 的账号入口来自当前 Pi SDK，不能据此推断所有会员都有资格或厂商为本应用背书。第二月亮不复用 Claude、Gemini、Grok 或 Meta Muse 的消费者订阅或其他工具的登录文件；参见 [Claude Code 使用要求](https://code.claude.com/docs/en/legal-and-compliance) 和 [Meta Muse Code 订阅范围](https://dev.meta.ai/docs/muse-code/subscriptions)。
 
 套餐密钥即使名为 API Key，也可能使用套餐额度而非按量计费，必须匹配所选入口。当前产品保守地将订阅和 Coding Plan 连接限定为交互任务；定时任务请选择按量 API 或本地服务。连接测试会消耗少量额度。供应商预设与模型能力来自已安装 SDK/配置，不代表已逐个通过真实付费账号验证。
 
-“通用”中可设置界面语言与新对话的默认连接；“隐私与执行”说明数据流向和本地执行边界。所有账号登录与令牌刷新均直接复用 Pi 内置实现。退出只清除本应用的本地凭据；如需撤销远端授权，请到供应商账号设置中操作。
+设置按本机偏好（主题、语言、通知、对话和阅读）、助手接入与当前项目（研究记忆、文件保护、定时任务）分组，可以直接搜索。新对话的默认连接在“账号与模型”中修改。文件管理器定位默认关闭，每次请求都要确认。退出只清除本地凭据；撤销远端授权请到供应商账号设置中操作。
+
+本地命令行用 `npm run research -- --help` 查看帮助，`npm run research -- stages` 查看从选题到论文草稿的研究阶段。桌面包也自带这套 CLI；在 Mac 上可直接运行：
+
+```sh
+app="/Applications/Second Moon.app/Contents"
+"$app/MacOS/research-node" "$app/Resources/runtime/scripts/second-moon.mjs" stages
+```
+
+正常使用桌面版或独立 CLI 都不用写 `.env`。两者默认使用独立的本机数据目录。
 
 ## 语言
 

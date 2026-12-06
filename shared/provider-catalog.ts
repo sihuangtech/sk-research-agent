@@ -15,10 +15,23 @@ const brands: [string, string, string[]][] = [
   [
     'qwen',
     'Qwen / 阿里云百炼',
-    ['qwen-plan', 'qwen-plan-cn', 'qwen-token', 'qwen-token-cn', 'qwen-api-cn'],
+    [
+      'qwen-plan',
+      'qwen-plan-cn',
+      'qwen-token',
+      'qwen-token-cn',
+      'qwen-personal',
+      'qwen-personal-cn',
+      'qwen-api-cn',
+    ],
   ],
-  ['mimo', 'Xiaomi MiMo', ['mimo-plan-cn', 'mimo-api']],
+  ['mimo', 'Xiaomi MiMo', ['mimo-plan-cn', 'mimo-plan-ams', 'mimo-plan-sgp', 'mimo-api']],
 ];
+
+/** 只从固定的预设 ID 推断品牌；不根据用户输入的名称或域名伪造官方标识。 */
+export function providerBrandId(id: string | null | undefined) {
+  return brands.find(([, , ids]) => id && ids.includes(id))?.[0] ?? id;
+}
 
 export function groupProviderPresets(presets: ProviderPreset[]): ProviderGroup[] {
   const groups = new Map<string, ProviderGroup>();

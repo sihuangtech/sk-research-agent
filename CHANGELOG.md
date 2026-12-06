@@ -17,9 +17,11 @@ This log follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [S
 - Read material beside a chat or give it the main pane. PDF citations jump to the cited page; selected passages can be attached to a draft and removed before sending.
 - Resume reading by project, keep unsent messages and unsaved file edits across navigation within the window, and inspect recorded runs involving the current file.
 - Localized desktop menus, an in-app About page, a single Windows title bar and native macOS window controls.
-- Light, dark and system appearance; check for compatible public installers and manually install from the release page.
-- Separate local previews from signed public builds; validate the feed URL and configure a multilingual Windows NSIS installer.
-- Isolate production dependency installation and smoke-test the packaged Agent. Update checks honor proxy environment variables without changing provider connections.
+- Search device, conversation, reading, account and project preferences. Revealing a project item in the system file manager is off by default and requires approval each time.
+- Distinguish account sign-in, plan keys and metered API connections with bundled npm brand icons. Add Poe points, OpenCode Go, Qwen Personal and international MiMo plan regions.
+- Add a local research CLI covering questions, literature, experiments, drafting, evidence checks and Markdown export. Experiments and subscription use retain human approval.
+- Remove in-app GitHub release polling and its feed configuration. Local previews remain separate from signed public distribution; keep the multilingual Windows NSIS installer.
+- Bundle Node, the agent and the CLI and smoke-test the packaged runtime. Organize frontend components by workspace, conversation, reading, research and agent controls.
 
 ## 0.11.0 - 2026-11-18
 

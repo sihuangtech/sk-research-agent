@@ -1,0 +1,68 @@
+# 第二月亮科研命令行
+
+`second-moon` 把选题、文献、方案、实验、撰稿、终稿核对放在**同一个持久化研究对话**里。它使用桌面端相同的研究服务、Pi 模型连接、证据记录与审批逻辑，不是生成几份空模板。只预览、不传 `--run` 时不会调用模型。
+
+## 第一次使用
+
+在第二月亮仓库根目录，使用项目要求的 Node.js 版本：
+
+```sh
+npm ci
+npm run build
+npm run research -- --help
+```
+
+下文用 `second-moon` 作为命令名。可在此仓库执行一次 `npm link`，或把它替换成 `npm run --silent research --`。桌面应用安装包不会自动在系统 PATH 添加命令。
+
+```sh
+second-moon catalog
+second-moon connect --preset ollama --model qwen3:8b --name 本地研究模型
+second-moon providers
+```
+
+上例需要你已有本机 Ollama 服务且已下载指定模型；CLI 不会自行下载模型。如果用云供应商，从 `catalog` 选择具体预设而不是仅输入品牌名：
+
+- OAuth：例如 `second-moon connect --preset chatgpt`；仅通过供应商授权页登录。完成后运行 `models --provider UUID`，再用 `model --provider UUID --model 模型ID` 指定实际可用模型。取消或过期可用 `login --provider UUID` 重试。
+- 套餐、积分或按量 API：例如 `second-moon connect --preset openai-api --model 模型ID`。需要时终端隐藏输入密钥；从脚本调用也可通过 `SECOND_MOON_KEY` 显式传入。不要把密钥写入命令行参数、仓库或研究文件。密钥由原有服务保存到系统凭据库。账号、套餐和按量连接不相互回退。
+
+## 从方向到论文
+
+把已有文献、允许使用的数据和实验说明放在一个专用目录。用 `providers` 输出中的真实 UUID 替换示例变量：
+
+```sh
+PROVIDER='替换为连接UUID'
+PROJECT='/绝对路径/我的研究'
+SESSION=$(second-moon start --project "$PROJECT" --provider "$PROVIDER")
+second-moon pipeline                       # 离线查看顺序，不产生费用
+second-moon pipeline --session "$SESSION" --task '研究公开样例中的缺失值插补。仅使用项目内数据，实验上限 5 分钟，不安装依赖。' --run
+second-moon audit --session "$SESSION"
+second-moon export --session "$SESSION" --output '论文候选稿.md'
+```
+
+流程分为 `direction → literature → plan → experiment → draft → final`。文献阶段可以用服务的文献检索工具；有元数据不等于读过全文。非实验阶段只开放阅读、文献检索和研究记录等工具。实验阶段可使用本机执行工具，需要人工在场，并对每一条 shell/后台实验命令展示原文、逐项确认。**它不是 OS 沙箱**：请核对命令、数据许可和预算，不信任项目应放在隔离环境运行。CLI 只在项目范围内导出文件；拒绝覆盖旧稿和写入受保护路径。
+
+交互终端在调用各阶段前展示项目、模型、计费方式。输入 `run` 才发送。审批时需输入显示的完整审批编号；仅按回车表示拒绝并暂停流程。Ctrl+C 可中止当前流程；连接外部常驻服务时，也可从第二个终端用 `second-moon stop --session UUID` 停止该会话及其后台实验，不会连带取消其他对话。无终端的 API/本地模型可以分段运行只读研究阶段，例如 `--through plan`；无人值守不能执行实验，不能使用订阅或套餐额度。不会为绕过限制自动切换模型。
+
+## 证据、停止与恢复
+
+```sh
+second-moon sessions --project "$PROJECT"
+second-moon status --session "$SESSION"
+second-moon pipeline --session "$SESSION" --task '同一研究目标与边界' --through plan --run
+second-moon stage literature               # 仅预览本阶段内容
+second-moon stage plan --session "$SESSION" --task '依据登记材料改进对照组设计' --run
+second-moon evidence --session "$SESSION" --source 'materials/paper.pdf' --page 3 --quote '原文中真实存在的一句话' --title '文献证据' --note '说明它与研究问题的关系'
+second-moon pipeline --resume --session "$SESSION" --task '同一研究目标与边界' --run
+```
+
+`--through` 指定停止位置，`--from` 指定起点。已有阶段的对话默认不重跑整个链；`--resume` 从对话历史中识别带有效助手回复的已完成阶段并跳过。历史被压缩或外部修改后，如不能可靠识别进度，请先查看 `status`，再显式设置 `--from`。流程恢复不会自动批准上次的实验。
+
+项目笔记区分“文件快照”“逐句匹配”和“仅有链接”。`evidence` 调用的是服务端的原始文件校验；PDF 引文要指定页码。`audit` 重新计算文件状态，列出本对话的真实执行事件、退出码与登记产物。只有 URL 或文件已变动时，不当作通过了本地来源核对。CLI 进入 `final` 前至少需要一项未变动的本地来源；没有则停下，可保留草稿继续补证。通过这个最低检查不证明论文结论成立。
+
+`export` 只接受 `draft` 或 `final` 轮次产生的助手正文，附本对话/项目共享证据及执行轨迹；不把工具调用、错误消息或普通问答伪装成论文。若未给 `--output`，只打印到标准输出；给出项目相对 `.md` 路径时父目录必须存在且文件不能已存在。终稿是待人工审阅的候选稿，不表示已完成同行评审或可以投稿。
+
+## 默认配置与外部本机服务
+
+默认使用 `~/.second-moon/cli`，与桌面用户资料独立。命令在进程内调用同一个服务，不监听端口，不写访问令牌，不运行调度器。可用 `SECOND_MOON_CLI_HOME` 选择新的空私有目录；不能指向桌面数据库。独立配置一次只运行一条服务命令；运行期间进度和审批直接显示在当前终端。非正常强杀可能留下 `.active`，先检查其中 PID 的进程已退出、且没有该资料库上的活跃作业，再手动移除该锁。
+
+如果你**自行启动**了有明确端口和强令牌的第二月亮服务，可给 CLI 设置 `SECOND_MOON_URL=http://127.0.0.1:端口` 和同一 `AGENTIC_TOKEN`；仅接受数字回环地址，不跟随重定向。此时连接、会话和笔记都来自该服务，CLI 不接管服务的生命周期。普通桌面进程的临时 bearer 仅在内存中，不读取、不扫描、不导出，也不自动复用桌面保存的账号。默认输出和研究提示为中文，可用 `SECOND_MOON_LANGUAGE` 指定服务端的已有响应语言。

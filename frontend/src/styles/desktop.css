@@ -68,16 +68,3 @@
   z-index: 20;
   box-shadow: 0 0 0 100vmax #10151685;
 }
-.update-notice {
-  flex-shrink: 0;
-  display: grid;
-  gap: 5px;
-  margin: 7px 0;
-  padding: 9px 10px;
-  background: var(--panel, #232b26);
-  border-left: 2px solid var(--accent);
-}
-.update-notice button {
-  text-align: start;
-  color: var(--accent);
-}

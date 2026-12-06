@@ -12,6 +12,13 @@ import { ConnectionCredentials } from './credentials.js';
 import { chatGPTPayload } from './payload.js';
 import type { ModelChoice } from '../../shared/providers.js';
 
+// hasKey 是给界面看的快照，不是凭据。内置云端方案不允许直接借用环境变量、
+// 其他连接的密钥或免密本地网关的占位值；草稿仍可以先保存再补密钥。
+function needsKey(provider: Provider) {
+  const preset = presetById(provider.presetId);
+  return !!provider.hasKey || Boolean(preset && preset.authMethod !== 'none');
+}
+
 export async function connectionRuntime(provider: Provider, secrets: SecretStore) {
   const preset = presetById(provider.presetId);
   const sdkId = preset?.sdkProvider || provider.id;
@@ -25,7 +32,7 @@ export async function connectionRuntime(provider: Provider, secrets: SecretStore
   if (builtin) {
     const native: NativeProvider = {
       ...builtin,
-      // Never fall through to environment credentials or to another billing method.
+      // 用当前连接的凭据替代 SDK 的默认取钥逻辑，尤其不能在额度不足时换计费通道。
       auth:
         provider.authMethod === 'oauth'
           ? {
@@ -35,7 +42,7 @@ export async function connectionRuntime(provider: Provider, secrets: SecretStore
               apiKey: {
                 name: 'Connection key',
                 resolve: async ({ credential }) =>
-                  credential?.key ? { auth: { apiKey: credential.key } } : undefined,
+                  credential?.key?.trim() ? { auth: { apiKey: credential.key.trim() } } : undefined,
               },
             },
     };
@@ -71,7 +78,8 @@ export async function connectionRuntime(provider: Provider, secrets: SecretStore
     }
     runtime.registerNativeProvider(native);
   } else {
-    const key = await secrets.get(provider.id);
+    const saved = await credentials.read(sdkId);
+    const key = saved?.type === 'api_key' ? saved.key?.trim() : undefined;
     const custom = await ModelRuntime.create({
       credentials: new InMemoryCredentialStore(),
       modelsPath: null,
@@ -94,17 +102,22 @@ export async function connectionRuntime(provider: Provider, secrets: SecretStore
         },
       ],
     });
-    await custom.setRuntimeApiKey(provider.id, key || 'local-no-key');
+    // Pi 的自定义免鉴权服务需要一个内存占位值。只对本地/显式自定义免鉴权网关
+    // 这么做。Poe 等有固定身份的方案缺少密钥时不能伪装成免鉴权服务。
+    if (key) await custom.setRuntimeApiKey(provider.id, key);
+    else if (!needsKey(provider)) await custom.setRuntimeApiKey(provider.id, 'local-no-key');
     return { runtime: custom, credentials, sdkId };
   }
   return { runtime, credentials, sdkId };
 }
 export async function createModelRuntime(provider: Provider, secrets: SecretStore) {
-  if ((provider.authMethod === 'oauth' || provider.hasKey) && !(await secrets.get(provider.id)))
-    throw new DomainError('keyMissing');
   const { runtime, sdkId, credentials } = await connectionRuntime(provider, secrets);
-  if (provider.authMethod === 'oauth' && (await credentials.read(sdkId))?.type !== 'oauth')
+  const saved = await credentials.read(sdkId);
+  if (provider.authMethod === 'oauth') {
+    if (saved?.type !== 'oauth') throw new DomainError('keyMissing');
+  } else if (needsKey(provider) && (saved?.type !== 'api_key' || !saved.key?.trim())) {
     throw new DomainError('keyMissing');
+  }
   const model = runtime.getModel(sdkId, provider.model);
   if (!model) throw new DomainError('invalidModel');
   return { runtime, model };

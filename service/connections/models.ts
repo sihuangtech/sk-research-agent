@@ -4,6 +4,7 @@ import type { ModelChoice } from '../../shared/providers.js';
 import { DomainError } from '../errors.js';
 import type { SecretStore } from '../providers.js';
 import { presetById, presetModels } from './catalog.js';
+import { ConnectionCredentials } from './credentials.js';
 import { connectionRuntime } from './runtime.js';
 
 export function choice(model: Model<Api>): ModelChoice {
@@ -67,7 +68,12 @@ export async function connectionModels(provider: Provider, secrets: SecretStore)
   if (preset?.sdkProvider || preset?.models) return presetModels(preset);
   if (provider.api !== 'openai-completions' && provider.api !== 'openai-responses')
     throw new DomainError('modelCatalogFailed');
-  const key = await secrets.get(provider.id);
+  // 只有兼容服务需要请求 /models；内置云端缺密钥时先失败，绝不发送空或跨账号的凭据。
+  const sdkId = preset?.sdkProvider || provider.id;
+  const saved = await new ConnectionCredentials(secrets, provider.id, sdkId).read(sdkId);
+  const key = saved?.type === 'api_key' ? saved.key : undefined;
+  if (!key && (preset?.authMethod === 'api_key' || provider.hasKey))
+    throw new DomainError('keyMissing');
   const response = await fetch(`${provider.baseUrl.replace(/\/$/, '')}/models`, {
     headers: key ? { Authorization: `Bearer ${key}` } : {},
     signal: AbortSignal.timeout(15000),

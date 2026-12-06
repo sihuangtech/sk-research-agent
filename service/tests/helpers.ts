@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { SecretStore } from '../providers.js';
 import { createServer } from '../server.js';
+import type { RevealAdapter } from '../desktop/reveal.js';
 
 export class TestSecrets implements SecretStore {
   values = new Map<string, string>();
@@ -19,13 +20,19 @@ export class TestSecrets implements SecretStore {
     this.values.delete(id);
   }
 }
-export async function fixture() {
+export async function fixture(overrides: { revealItem?: RevealAdapter } = {}) {
   const directory = await mkdtemp(join(tmpdir(), 'research-agent-test-'));
   const workspace = join(directory, 'workspace');
   await mkdir(workspace);
   const token = randomUUID();
   const secrets = new TestSecrets();
-  const options = { dataDir: join(directory, 'state'), token, secrets, scheduler: false };
+  const options = {
+    dataDir: join(directory, 'state'),
+    token,
+    secrets,
+    scheduler: false,
+    ...overrides,
+  };
   let server = await createServer(options);
   const call = async (path: string, method = 'GET', body?: unknown) => {
     const response = await server.app.inject({

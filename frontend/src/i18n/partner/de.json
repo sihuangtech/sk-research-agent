@@ -1,4 +1,6 @@
 {
+  "approval.workflowCommand": "Experimentbefehl ausführen",
+  "approval.desktopReveal": "Dieses Element im Dateimanager anzeigen, ohne es zu öffnen",
   "tab": "Schutz",
   "safeguardsTitle": "Schutz und Wiederherstellung",
   "safeguardsDescription": "Second Moon darf geschützte Pfade lesen, aber nie ändern. Vor jedem Durchgang, der Dateien ändern kann, wird ein Wiederherstellungspunkt gespeichert.",
