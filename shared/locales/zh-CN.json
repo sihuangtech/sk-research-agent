@@ -38,7 +38,7 @@
   "researchExecutionDescription": "读取程序记录的项目工具调用与命令事件。事件完成只表示执行结束，不验证结论。",
   "trayShow": "打开第二月亮",
   "trayQuit": "退出第二月亮并停止本地任务",
-  "trayTooltip": "第二月亮 · 后台研究中",
+  "trayTooltip": "第二月亮 — 后台研究中",
   "windowTitle": "第二月亮",
   "toolCall": "调用",
   "pdfLabel": "阅读论文 PDF",

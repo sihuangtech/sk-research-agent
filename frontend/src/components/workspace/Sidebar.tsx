@@ -15,7 +15,6 @@ export default function Sidebar() {
     setSessionId,
     setSnapshot,
     setSettings,
-    online,
     sessions,
     chooseProject,
   } = useWorkbench();
@@ -85,10 +84,6 @@ export default function Sidebar() {
         <button onClick={() => setSettings(true)}>
           <Settings2 size={16} /> {settingsText('title')}
         </button>
-        <div className="local-status">
-          <i className={online ? 'online' : ''} />
-          {online ? t('online') : t('connecting')}
-        </div>
       </div>
     </aside>
   );

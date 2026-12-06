@@ -1,4 +1,6 @@
 {
+  "aboutPurpose": "Second Moon ist Ihr persönlicher Forschungsassistent. Vergleichen Sie Literatur zu einer Frage, planen und testen Sie ein Experiment und schreiben Sie anhand der Ergebnisse einen Artikelentwurf – alles im selben Projekt.",
+  "aboutEvidence": "Belegstellen, Seitenzahlen und Ausführungsprotokolle machen Aussagen nachvollziehbar. Dateien bleiben lokal; das Modell erhält die für eine Anfrage benötigten Inhalte. Sie beurteilen die Ergebnisse und entscheiden über die Veröffentlichung.",
   "deviceGroup": "Auf diesem Gerät",
   "agentGroup": "Forschungsassistent",
   "application": "Anwendung",
@@ -114,7 +116,7 @@
   "save": "Verbindung speichern",
   "test": "Verbindung testen",
   "testHint": "Tests verwenden die gespeicherte Konfiguration und verbrauchen ein wenig Kontingent.",
-  "testSuccess": "Verbunden · {{latency}} ms",
+  "testSuccess": "Verbunden — {{latency}} ms",
   "signOut": "Abmelden",
   "removeKey": "Gespeicherten Schlüssel entfernen",
   "remove": "Verbindung entfernen",

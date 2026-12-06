@@ -147,7 +147,7 @@ export default function FileDocument({ projectId, path, page, onPage, onDiscuss,
       </Suspense>
       {saved && (
         <p className="evidence-receipt" role="status">
-          {t('research.kind.evidence')} · {saved.title} ·{' '}
+          {t('research.kind.evidence')} — {saved.title} —{' '}
           {partner('recordId', { id: saved.id.slice(0, 8) })}
         </p>
       )}

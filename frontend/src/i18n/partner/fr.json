@@ -12,7 +12,7 @@
   "checkpointsTitle": "Points de restauration",
   "checkpointNow": "Enregistrer",
   "checkpointManual": "Enregistré manuellement",
-  "checkpointMeta": "{{date}} · {{files}} fichiers · {{skipped}} ignorés",
+  "checkpointMeta": "{{date}} — {{files}} fichiers — {{skipped}} ignorés",
   "checkpointSkippedHelp": "Les fichiers de plus de 20 Mo et les chemins protégés ne sont ni enregistrés ni restaurés.",
   "restore": "Restaurer",
   "restoreConfirm": "Les fichiers du projet reviendront à leur état de « {{label}} » et les fichiers créés depuis seront supprimés. Les chemins protégés et les gros fichiers ne sont pas touchés. L’état actuel est d’abord enregistré, donc c’est annulable. Restaurer ?",

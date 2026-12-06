@@ -38,7 +38,7 @@
   "researchExecutionDescription": "アプリが記録したツールとコマンドのイベントを読みます。終了は結論の正しさを保証しません。",
   "trayShow": "Second Moon を開く",
   "trayQuit": "終了してローカルジョブを停止",
-  "trayTooltip": "Second Moon · バックグラウンドで実行中",
+  "trayTooltip": "Second Moon — バックグラウンドで実行中",
   "windowTitle": "Second Moon",
   "toolCall": "ツール呼び出し",
   "pdfLabel": "論文 PDF を読む",

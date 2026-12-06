@@ -5,10 +5,10 @@
   max-height: none;
   padding: 0;
   margin: auto;
-  border: 1px solid var(--rule, #42464a);
+  border: 1px solid var(--rule);
   border-radius: 16px;
-  color: var(--ink, #d8dadf);
-  background: var(--panel, #202226);
+  color: var(--ink);
+  background: var(--panel);
   box-shadow: 0 32px 100px #0009;
   overflow: hidden;
 }
@@ -17,11 +17,11 @@
   grid-template-columns: 205px minmax(0, 1fr);
 }
 .settings-dialog::backdrop {
-  background: #08090bbd;
+  background: var(--backdrop);
   backdrop-filter: blur(8px);
 }
 .settings-nav {
-  background: linear-gradient(165deg, var(--panel, #25282a), var(--panel, #1b1d20) 70%);
+  background: linear-gradient(165deg, var(--panel), var(--panel) 70%);
   border-right: 1px solid var(--line);
   padding: 28px 16px 20px;
   display: flex;
@@ -53,11 +53,11 @@
   gap: 10px;
   padding: 11px 12px;
   text-align: left;
-  color: var(--subtle, #aeb3bb);
+  color: var(--subtle);
 }
 .settings-nav nav button.active {
-  background: var(--raised, #373d34);
-  color: var(--green, #e1ead4);
+  background: var(--raised);
+  color: var(--accent);
 }
 .settings-nav-foot {
   margin-top: auto;
@@ -97,7 +97,7 @@
   letter-spacing: -0.5px;
 }
 .settings-heading p {
-  color: var(--subtle, #a1a6af);
+  color: var(--subtle);
   font-size: 12px;
   max-width: 570px;
   margin: 0;
@@ -105,7 +105,7 @@
 .settings-heading .eyebrow {
   font-size: 9px;
   letter-spacing: 1.7px;
-  color: var(--green, #aab99a);
+  color: var(--accent);
 }
 .settings-section-title {
   display: flex;
@@ -145,9 +145,9 @@
   width: 100%;
   gap: 12px;
   text-align: left;
-  border: 1px solid var(--rule, #363a40);
+  border: 1px solid var(--rule);
   padding: 14px;
-  background: var(--panel, #25282c);
+  background: var(--panel);
 }
 .connected-name {
   display: grid;
@@ -165,23 +165,23 @@
   white-space: nowrap;
 }
 .connection-status {
-  color: var(--subtle, #aaa19b);
+  color: var(--subtle);
   font-size: 10px;
   white-space: nowrap;
 }
 .connection-status.ready {
-  color: var(--green, #c0d6a5);
+  color: var(--accent);
 }
 .provider-monogram {
   display: grid;
   place-items: center;
   width: 32px;
   height: 32px;
-  border: 1px solid var(--rule, #51584d);
+  border: 1px solid var(--rule);
   border-radius: 9px;
-  color: var(--green, #d5dec9);
+  color: var(--accent);
   font-size: 17px;
-  background: var(--raised, #31372f);
+  background: var(--raised);
   flex-shrink: 0;
 }
 .provider-monogram.large {
@@ -191,16 +191,16 @@
 }
 .settings-empty {
   padding: 16px;
-  border: 1px dashed var(--rule, #42483e);
+  border: 1px dashed var(--rule);
   border-radius: 9px;
-  color: var(--green, #aeb6a6);
+  color: var(--accent);
   font-size: 12px;
 }
 .provider-search {
   flex-direction: row;
   align-items: center;
-  border: 1px solid var(--rule, #3c4247);
-  background: var(--panel, #1b1e21);
+  border: 1px solid var(--rule);
+  background: var(--panel);
   padding-left: 12px;
   border-radius: 7px;
 }
@@ -225,8 +225,8 @@
   gap: 5px 12px;
   text-align: left;
   padding: 14px 12px;
-  background: var(--panel, #24272b);
-  border: 1px solid var(--rule, #383d42);
+  background: var(--panel);
+  border: 1px solid var(--rule);
   min-width: 0;
 }
 .provider-tile .provider-monogram {
@@ -245,26 +245,26 @@
   grid-column: 3;
   grid-row: 1 / 3;
   align-self: center;
-  color: var(--green, #7f8877);
+  color: var(--accent);
 }
 .provider-tile.featured {
-  border-color: var(--rule, #657253);
-  background: linear-gradient(115deg, var(--raised, #30382b), var(--panel, #252a26));
+  border-color: var(--rule);
+  background: linear-gradient(115deg, var(--raised), var(--panel));
 }
 .settings-custom {
   margin-top: 14px;
-  color: var(--green, #b8c8a6);
+  color: var(--accent);
 }
 .settings-footnote {
   border-top: 1px solid var(--line);
   margin-top: 26px;
   padding-top: 16px;
   font-size: 10px;
-  color: var(--green, #929a8b);
+  color: var(--accent);
 }
 .settings-error {
-  color: var(--error, #f0afa5);
-  background: #54302b40;
+  color: var(--error);
+  background: var(--error-surface);
   padding: 11px;
   border-radius: 7px;
   font-size: 12px;

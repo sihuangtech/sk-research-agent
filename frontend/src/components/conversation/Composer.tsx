@@ -78,7 +78,7 @@ export default function Composer() {
             <option value="">{t('selectModel')}</option>
             {data.providers.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name} · {p.model}
+                {p.name} — {p.model}
               </option>
             ))}
           </select>
@@ -109,7 +109,7 @@ export default function Composer() {
         </div>
       </form>
       <footer className="composer-caption">
-        {t('executionNotice')}
+        {online || !text.trim() ? t('executionNotice') : <span role="status">{t('connecting')}</span>}
         <span>
           {sendKeys === 'modified' ? t('sendShortcut') : t('enterSends', { ns: 'settings' })}
         </span>

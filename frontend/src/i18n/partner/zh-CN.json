@@ -12,7 +12,7 @@
   "checkpointsTitle": "检查点",
   "checkpointNow": "立即保存",
   "checkpointManual": "手动保存",
-  "checkpointMeta": "{{date}} · {{files}} 个文件 · 跳过 {{skipped}} 个",
+  "checkpointMeta": "{{date}} — {{files}} 个文件 — 跳过 {{skipped}} 个",
   "checkpointSkippedHelp": "超过 20 MB 的文件和受保护路径不会被保存，也不会被恢复。",
   "restore": "恢复到这里",
   "restoreConfirm": "项目文件将回到“{{label}}”时的状态，之后新建的文件会被删除；受保护路径和大文件不受影响。恢复前会自动保存当前状态，可以撤销。确定恢复？",

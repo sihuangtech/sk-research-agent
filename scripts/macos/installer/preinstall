@@ -1,0 +1,5 @@
+#!/bin/sh
+# Installer 将目标卷作为第三个参数传入。先检查命令冲突，再让系统替换 .app。
+set -eu
+script_dir=$(CDPATH= cd -P -- "$(/usr/bin/dirname "$0")" && /bin/pwd -P)
+exec /bin/sh "$script_dir/install-cli" check "$3"

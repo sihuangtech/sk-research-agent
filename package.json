@@ -30,7 +30,8 @@
     "desktop:sidecar": "node scripts/package-sidecar.mjs",
     "desktop:before-dev": "npm run desktop:sidecar && npm run frontend:dev",
     "desktop:prepare": "npm run build && npm run desktop:sidecar",
-    "research": "node scripts/second-moon.mjs"
+    "research": "node scripts/second-moon.mjs",
+    "desktop:mac:pkg": "node scripts/macos-package.mjs"
   },
   "repository": {
     "type": "git",
@@ -74,6 +75,6 @@
     "undici": "8.12.2"
   },
   "bin": {
-    "second-moon": "scripts/second-moon.mjs"
+    "secondmoon": "scripts/second-moon.mjs"
   }
 }

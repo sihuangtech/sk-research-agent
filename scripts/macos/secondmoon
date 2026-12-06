@@ -1,0 +1,2 @@
+#!/bin/sh
+exec '/Applications/Second Moon.app/Contents/MacOS/research-node' '/Applications/Second Moon.app/Contents/Resources/runtime/scripts/second-moon.mjs' "$@"

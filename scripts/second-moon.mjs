@@ -8,23 +8,23 @@ import { safeText } from './research-cli/terminal.mjs';
 import { pipeline, stageRange, checkFinal } from './research-cli/pipeline.mjs';
 import { getStage, runStage, stagesList, stopSession, uuid } from './research-cli/workflow.mjs';
 
-const help = `第二月亮 · 本地科研 CLI
-  second-moon stages                         查看选题到论文的六个阶段（离线）
-  second-moon catalog | providers            查看接入预设或本资料库已保存的连接
-  second-moon connect --preset ID [--name 名称] [--model 模型ID]
-  second-moon login --provider UUID          重新进行交互式账号授权
-  second-moon models --provider UUID         获取连接可用模型
-  second-moon model --provider UUID --model 模型ID
-  second-moon start --project 目录 --provider UUID
-  second-moon sessions [--project 目录]       找回研究对话及其 UUID
-  second-moon stage 阶段                     预览阶段说明，不发送请求
-  second-moon stage 阶段 --session UUID --task "研究目标与边界" --run
-  second-moon pipeline --session UUID --task "研究目标与边界" --run [--resume] [--from 阶段] [--through 阶段]
-  second-moon evidence --session UUID --source 项目相对路径 --title 标题 --note 说明 [--quote 引文] [--page 页码]
-  second-moon status --session UUID          查看对话、工具与等待审批的请求
-  second-moon stop --session UUID            停止本会话的活动轮次及其后台实验
-  second-moon audit --session UUID           核对证据来源、文件哈希与实际执行记录
-  second-moon export --session UUID [--output 论文.md]
+const help = `第二月亮 — 本地科研 CLI
+  secondmoon stages                         查看选题到论文的六个阶段（离线）
+  secondmoon catalog | providers            查看接入预设或本资料库已保存的连接
+  secondmoon connect --preset ID [--name 名称] [--model 模型ID]
+  secondmoon login --provider UUID          重新进行交互式账号授权
+  secondmoon models --provider UUID         获取连接可用模型
+  secondmoon model --provider UUID --model 模型ID
+  secondmoon start --project 目录 --provider UUID
+  secondmoon sessions [--project 目录]       找回研究对话及其 UUID
+  secondmoon stage 阶段                     预览阶段说明，不发送请求
+  secondmoon stage 阶段 --session UUID --task "研究目标与边界" --run
+  secondmoon pipeline --session UUID --task "研究目标与边界" --run [--resume] [--from 阶段] [--through 阶段]
+  secondmoon evidence --session UUID --source 项目相对路径 --title 标题 --note 说明 [--quote 引文] [--page 页码]
+  secondmoon status --session UUID          查看对话、工具与等待审批的请求
+  secondmoon stop --session UUID            停止本会话的活动轮次及其后台实验
+  secondmoon audit --session UUID           核对证据来源、文件哈希与实际执行记录
+  secondmoon export --session UUID [--output 论文.md]
 
 省略 --run 不会调用模型。实验和订阅/套餐用量只允许人工在场确认。
 默认使用独立 CLI 资料库，不扫描桌面端进程、令牌或凭证。用法与边界见 CLI.zh.md。`;
@@ -126,7 +126,7 @@ async function main() {
       const p = (await call('/overview')).providers.find((x) => x.id === v.provider);
       if (!p || !v.model) throw new Error('需要有效的 --provider 和 --model。');
       const updated = await call(`/providers/${p.id}`, 'PUT', { ...p, model: v.model });
-      print(`${updated.name} · ${updated.model}`);
+      print(`${updated.name} — ${updated.model}`);
     } else if (cmd === 'start') {
       if (!v.project) throw new Error('请用 --project 明确指定已有研究目录。');
       if (!(await call('/overview')).providers.some((p) => p.id === v.provider))
@@ -170,14 +170,14 @@ async function main() {
           },
         ],
       });
-      print(`${e.id} · ${e.sources[0].verification}`);
+      print(`${e.id} — ${e.sources[0].verification}`);
     } else {
       const s = await call(`/sessions/${v.session}`);
       if (cmd === 'status') {
         print(
-          `${s.conversation.id} · ${s.conversation.status} · ${s.conversation.title}\n工具：${s.activeTools.join(', ') || '—'}`,
+          `${s.conversation.id} — ${s.conversation.status} — ${s.conversation.title}\n工具：${s.activeTools.join(', ') || '—'}`,
         );
-        for (const a of s.approvals) print(`${a.id} · ${a.reason} · ${JSON.stringify(a.action)}`);
+        for (const a of s.approvals) print(`${a.id} — ${a.reason} — ${JSON.stringify(a.action)}`);
         const last = s.messages.findLast(
           (m) => m.role === 'user' && m.text.startsWith('[Second Moon workflow: '),
         );
@@ -201,6 +201,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error('second-moon: ' + safeText(error.message));
+  console.error('secondmoon: ' + safeText(error.message));
   process.exitCode = 1;
 });

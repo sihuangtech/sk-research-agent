@@ -9,29 +9,29 @@
 }
 .connection-badge {
   display: inline-block;
-  color: var(--green, #b5c6a2);
-  background: var(--raised, #333c2e);
-  border: 1px solid var(--rule, #48523e);
+  color: var(--accent);
+  background: var(--raised);
+  border: 1px solid var(--rule);
   padding: 4px 8px;
   border-radius: 5px;
   font-size: 10px;
 }
 .connection-explainer {
-  background: var(--panel, #1a1e21);
+  background: var(--panel);
   padding: 15px 18px;
-  border: 1px solid var(--rule, #333b3c);
+  border: 1px solid var(--rule);
   border-radius: 9px;
   margin-bottom: 24px;
 }
 .connection-explainer p {
   font-size: 12px;
-  color: var(--ink, #bbc2ca);
+  color: var(--ink);
   margin: 0 0 5px;
 }
 .connection-explainer small {
   display: block;
   line-height: 1.6;
-  color: var(--green, #b4ac91);
+  color: var(--warn);
   font-size: 10px;
 }
 .connection-links {
@@ -72,8 +72,8 @@
 }
 .model-capabilities span {
   font-size: 10px;
-  color: var(--green, #a9b29f);
-  border: 1px solid var(--rule, #3c4436);
+  color: var(--accent);
+  border: 1px solid var(--rule);
   padding: 4px 7px;
   border-radius: 4px;
 }
@@ -82,7 +82,7 @@
   padding-top: 12px;
 }
 .settings-advanced summary {
-  color: var(--subtle, #9ca3ad);
+  color: var(--subtle);
   font-size: 11px;
   cursor: pointer;
   padding: 4px 0;
@@ -97,7 +97,7 @@
   margin: 0;
 }
 .settings-advanced-fields input[readonly] {
-  color: var(--subtle, #a0a5ad);
+  color: var(--subtle);
 }
 .settings-checks {
   display: flex;
@@ -112,7 +112,7 @@
 }
 .account-identity {
   font-size: 12px;
-  color: var(--green, #d2dec3);
+  color: var(--accent);
   overflow-wrap: anywhere;
 }
 .connection-danger {
@@ -124,7 +124,7 @@
   border-top: 1px solid var(--line);
 }
 .connection-danger button {
-  color: var(--error, #d6a9a1);
+  color: var(--error);
 }
 .oauth-login {
   margin-top: 23px;
@@ -132,23 +132,27 @@
   padding-top: 13px;
 }
 .oauth-login > p {
-  color: var(--subtle, #a8afb7);
+  color: var(--subtle);
   font-size: 12px;
 }
 .chatgpt-login {
-  background: var(--green, #eceeef);
-  color: var(--paper, #15171a);
+  background: var(--button);
+  color: var(--on-button);
   font-weight: 600;
   padding: 10px 18px;
   border-radius: 8px;
 }
-.chatgpt-login:hover {
-  background: white;
-  color: var(--paper, #15171a);
+.chatgpt-login:not(:disabled):hover {
+  background: var(--button-hover);
+}
+.chatgpt-login:disabled {
+  background: var(--raised);
+  border: 1px dashed var(--rule);
+  color: var(--muted);
 }
 .oauth-waiting {
-  border: 1px solid var(--rule, #47543c);
-  background: var(--panel, #293024);
+  border: 1px solid var(--rule);
+  background: var(--panel);
   border-radius: 8px;
   padding: 17px;
 }
@@ -163,12 +167,12 @@
   display: grid;
   gap: 8px;
   margin: 16px 0;
-  color: var(--green, #b8c5ac);
+  color: var(--accent);
 }
 .oauth-device-code code {
   font-size: 22px;
   letter-spacing: 4px;
-  color: var(--ink, #edf2e7);
+  color: var(--ink);
 }
 .oauth-prompt {
   padding: 12px 0;

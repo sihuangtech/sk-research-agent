@@ -15,7 +15,7 @@
 }
 .panel-heading > span {
   font-size: 9px;
-  color: var(--subtle, #7c858e);
+  color: var(--subtle);
   letter-spacing: 1px;
 }
 .file-breadcrumb {
@@ -24,7 +24,7 @@
   align-items: center;
   gap: 4px;
   font-size: 10px;
-  color: var(--subtle, #959da5);
+  color: var(--subtle);
   overflow-wrap: anywhere;
 }
 .file-breadcrumb button {
@@ -44,7 +44,7 @@
   text-align: left;
   padding: 7px 8px;
   font-size: 11px;
-  color: var(--subtle, #b8bfc8);
+  color: var(--subtle);
 }
 .file-list button span {
   overflow: hidden;
@@ -52,7 +52,7 @@
   text-overflow: ellipsis;
 }
 .file-list svg {
-  color: var(--green, #8f9b83);
+  color: var(--accent);
   flex-shrink: 0;
 }
 .file-list small {
@@ -73,7 +73,7 @@
   align-items: center;
   padding: 10px;
   gap: 6px;
-  background: var(--panel, #24272c);
+  background: var(--panel);
   font-size: 10px;
 }
 .editor-toolbar > span {
@@ -92,7 +92,7 @@
   flex: 1;
   border: 0;
   border-radius: 0;
-  background: var(--paper, #17191d);
+  background: var(--paper);
   resize: none;
   padding: 12px;
   font-family: "SFMono-Regular", monospace;
@@ -133,7 +133,7 @@
   overflow: auto;
   flex: 1;
   padding: 8px;
-  background: var(--paper, #121418);
+  background: var(--paper);
 }
 .pdf-canvas canvas {
   display: block;

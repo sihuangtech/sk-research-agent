@@ -1,0 +1,5 @@
+#!/bin/sh
+# 文件已由系统 Installer 就位；不启动应用、不改 PATH，也不执行研究服务。
+set -eu
+script_dir=$(CDPATH= cd -P -- "$(/usr/bin/dirname "$0")" && /bin/pwd -P)
+exec /bin/sh "$script_dir/install-cli" install "$3"

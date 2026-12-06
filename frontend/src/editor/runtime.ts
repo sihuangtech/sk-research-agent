@@ -1,6 +1,7 @@
 import { loader } from '@monaco-editor/react';
 import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker';
 import { currentLocale } from '../i18n';
+import { syncEditorTheme } from './seaBreezeTheme';
 
 let preparation: Promise<void> | undefined;
 export function prepareEditor() {
@@ -28,6 +29,7 @@ export function prepareEditor() {
       import('monaco-editor/languages/definitions/shell/register.js'),
     ]);
     self.MonacoEnvironment = { getWorker: () => new EditorWorker() };
+    syncEditorTheme(monaco);
     loader.config({ monaco });
   })();
   return preparation;

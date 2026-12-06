@@ -21,7 +21,7 @@ test('A delayed send never clears a different chat or a subsequently edited draf
   assert.equal(addSource(sent, source), sent);
   assert.equal(
     composeMessage(sent),
-    'Explain this.\n\nmethods.pdf · p. 2\n> First line\n> Second line',
+    'Explain this.\n\nmethods.pdf — p. 2\n> First line\n> Second line',
   );
   cache.put(first, { ...sent, text: 'Wait, compare the controls too.' });
   assert.equal(cache.clearSent(first, sent), false);

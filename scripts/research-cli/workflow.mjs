@@ -36,7 +36,7 @@ export async function watch(call, id, tty = interactive()) {
     for (;;) {
       if (stop) throw new Error('已中断本轮研究。');
       const s = await call(`/sessions/${id}`);
-      const note = [s.conversation.status, ...s.activeTools].join(' · ');
+      const note = [s.conversation.status, ...s.activeTools].join(' — ');
       if (note !== activity) {
         console.error(safeText(note));
         activity = note;
@@ -88,7 +88,7 @@ export async function runStage(call, session, key, task, tty = interactive()) {
     throw new Error('实验与订阅/套餐必须在交互式终端确认；不得作为无人值守任务。');
   console.error(
     safeText(
-      `项目：${project.path}\n连接：${provider.name} · ${provider.model} · ${provider.billing || 'api'}\n阶段：${stage.title}`,
+      `项目：${project.path}\n连接：${provider.name} — ${provider.model} — ${provider.billing || 'api'}\n阶段：${stage.title}`,
     ),
   );
   if (tty && (await ask('发送到上述连接并消耗其额度？输入 run 确认：')) !== 'run')

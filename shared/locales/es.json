@@ -38,7 +38,7 @@
   "researchExecutionDescription": "Leer eventos de herramientas y comandos observados por la aplicación. La finalización no valida una conclusión.",
   "trayShow": "Abrir Second Moon",
   "trayQuit": "Salir y detener los trabajos locales",
-  "trayTooltip": "Second Moon · En segundo plano",
+  "trayTooltip": "Second Moon — En segundo plano",
   "windowTitle": "Second Moon",
   "toolCall": "Llamada a herramienta",
   "pdfLabel": "Leer artículo PDF",

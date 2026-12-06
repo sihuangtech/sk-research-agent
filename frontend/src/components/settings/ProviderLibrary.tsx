@@ -101,7 +101,7 @@ export default function ProviderLibrary({
             </span>
             <strong>{g.name}</strong>
             <small>
-              {[...new Set(g.presets.map((p) => t(billingLabel(p.id, p.billing))))].join(' · ')}
+              {[...new Set(g.presets.map((p) => t(billingLabel(p.id, p.billing))))].join(' — ')}
             </small>
             <ChevronRight size={15} />
           </button>

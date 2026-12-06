@@ -26,7 +26,7 @@ export default function ConnectionEditorHeading({
         <div>
           <h2>{preset?.name || t('custom')}</h2>
           <span className="ledger-source">
-            {auth !== 'none' && `${t(auth === 'oauth' ? 'oauth' : 'apiKey')} · `}
+            {auth !== 'none' && `${t(auth === 'oauth' ? 'oauth' : 'apiKey')} — `}
             {t(billingLabel(provider.presetId || preset?.id, billing))}
           </span>
         </div>

@@ -8,7 +8,7 @@
 
 从读懂一篇论文，到编写分析脚本、运行实验、整理研究结果，第二月亮与你在同一个项目里持续协作。它能够阅读和修改真实文件、调用本机工具，并将成果保存在你的项目文件夹中，让讨论接着变成可以检查、复用的工作。
 
-[English](README.md) · [开始使用](#开始使用) · [从源码运行](#从源码运行) · [数据与后台运行](#数据与后台运行)
+[English](README.md) — [开始使用](#开始使用) — [从源码运行](#从源码运行) — [数据与后台运行](#数据与后台运行)
 
 ## 能帮你做什么
 
@@ -65,14 +65,14 @@ ChatGPT 使用 [OpenAI 面向本地开源应用的订阅授权](https://develope
 
 设置按本机偏好（主题、语言、通知、对话和阅读）、助手接入与当前项目（研究记忆、文件保护、定时任务）分组，可以直接搜索。新对话的默认连接在“账号与模型”中修改。文件管理器定位默认关闭，每次请求都要确认。退出只清除本地凭据；撤销远端授权请到供应商账号设置中操作。
 
-本地命令行用 `npm run research -- --help` 查看帮助，`npm run research -- stages` 查看从选题到论文草稿的研究阶段。桌面包也自带这套 CLI；在 Mac 上可直接运行：
+桌面安装包自带科研命令 `secondmoon`。macOS 使用 PKG，或将 DMG 中的应用拖入“应用程序”并启动一次；Windows 使用 NSIS 安装程序，选择安装目录后，重新打开 PowerShell 或命令提示符。安装程序只把安装目录的 `cli` 子目录加入当前用户的 PATH。然后运行：
 
 ```sh
-app="/Applications/Second Moon.app/Contents"
-"$app/MacOS/research-node" "$app/Resources/runtime/scripts/second-moon.mjs" stages
+secondmoon --help
+secondmoon stages
 ```
 
-正常使用桌面版或独立 CLI 都不用写 `.env`。两者默认使用独立的本机数据目录。
+两个平台都不需要另装 Node 或写 `.env`。命令行与桌面图形界面默认使用独立的本机资料。详见[中文命令行指南](CLI.zh.md)和[英文原版](CLI.md)，其中有 macOS 终端和 Windows PowerShell 的研究会话示例。
 
 ## 语言
 

@@ -2,19 +2,19 @@
 .settings-dialog.settings-center {
   width: min(1000px, calc(100vw - 48px));
   height: min(710px, calc(100dvh - 60px));
-  background: var(--paper, #1c1e21);
+  background: var(--paper);
   border-radius: 12px;
 }
 .settings-center.settings-dialog[open] {
   grid-template-columns: 222px minmax(0, 1fr);
 }
 .settings-center::backdrop {
-  background: #080b0e96;
+  background: var(--backdrop);
   backdrop-filter: blur(3px);
 }
 .settings-center .settings-nav {
   padding: 20px 12px 14px;
-  background: var(--panel, #212428);
+  background: var(--rail);
   overflow-y: auto;
 }
 .settings-signature {
@@ -41,7 +41,7 @@
   border: 1px solid var(--line);
   border-radius: 6px;
   color: var(--muted);
-  background: var(--paper, #1a1c20);
+  background: var(--paper);
 }
 .settings-find input {
   width: 100%;
@@ -74,7 +74,7 @@
 }
 .settings-center .settings-nav nav button.active {
   border-left-color: var(--accent);
-  background: var(--raised, #333a36);
+  background: var(--active);
 }
 .compact-page-picker {
   display: none;
@@ -124,7 +124,7 @@
 .settings-center .settings-policy p {
   font-size: 13px;
   line-height: 1.6;
-  color: var(--subtle, #b2b7c0);
+  color: var(--subtle);
 }
 .settings-center .settings-row {
   padding: 17px 0;

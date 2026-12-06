@@ -38,7 +38,7 @@
   "researchExecutionDescription": "讀取程式記錄的專案工具與命令事件。執行完成不代表結論正確。",
   "trayShow": "開啟第二月亮",
   "trayQuit": "結束程式並停止本機任務",
-  "trayTooltip": "第二月亮 · 正在背景執行",
+  "trayTooltip": "第二月亮 — 正在背景執行",
   "windowTitle": "第二月亮",
   "toolCall": "工具呼叫",
   "pdfLabel": "閱讀論文 PDF",

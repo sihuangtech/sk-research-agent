@@ -12,7 +12,7 @@
   "checkpointsTitle": "Pontos de restauração",
   "checkpointNow": "Salvar agora",
   "checkpointManual": "Salvo manualmente",
-  "checkpointMeta": "{{date}} · {{files}} arquivos · {{skipped}} ignorados",
+  "checkpointMeta": "{{date}} — {{files}} arquivos — {{skipped}} ignorados",
   "checkpointSkippedHelp": "Arquivos acima de 20 MB e caminhos protegidos não são salvos nem restaurados.",
   "restore": "Restaurar",
   "restoreConfirm": "Os arquivos do projeto voltarão ao estado de “{{label}}” e os criados depois serão removidos. Caminhos protegidos e arquivos grandes não são afetados. O estado atual é salvo antes, então dá para desfazer. Restaurar?",

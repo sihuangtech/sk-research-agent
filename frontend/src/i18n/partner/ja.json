@@ -12,7 +12,7 @@
   "checkpointsTitle": "チェックポイント",
   "checkpointNow": "今すぐ保存",
   "checkpointManual": "手動保存",
-  "checkpointMeta": "{{date}} · {{files}} ファイル · {{skipped}} 件除外",
+  "checkpointMeta": "{{date}} — {{files}} ファイル — {{skipped}} 件除外",
   "checkpointSkippedHelp": "20 MB を超えるファイルと保護されたパスは保存も復元もされません。",
   "restore": "ここに復元",
   "restoreConfirm": "プロジェクトのファイルを「{{label}}」の時点に戻し、その後に作成されたファイルは削除されます。保護されたパスと大きなファイルは影響を受けません。現在の状態を先に保存するので元に戻せます。復元しますか？",

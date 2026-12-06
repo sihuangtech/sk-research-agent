@@ -1,0 +1,56 @@
+#!/bin/sh
+# 不把 /usr/local/bin 自身作为 root payload，以免改写 Homebrew 等已有目录的权限或所有者。
+# 包中的 launcher 始终来自 scripts/macos/secondmoon，比较整份内容，不靠文件名判断归属。
+set -eu
+die() { /usr/bin/printf '%s\n' "Second Moon: $*" >&2; exit 1; }
+case "${1:-}" in check|install) ;; *) die "invalid operation";; esac
+mode=$1
+case "${2:-}" in /*) ;; *) die "missing absolute target volume";; esac
+volume=${2%/}
+script_dir=$(CDPATH= cd -P -- "$(/usr/bin/dirname "$0")" && /bin/pwd -P)
+launcher="$script_dir/launcher"
+[ -f "$launcher" ] && [ ! -L "$launcher" ] && [ -x "$launcher" ] || die "packaged launcher is missing"
+conflict() {
+  die "已有不属于此安装包的 /usr/local/bin/secondmoon，未覆盖。请先检查并自行改名后重试，或直接使用 .app 内置命令。 An unrelated launcher exists. Inspect it and rename it yourself before retrying."
+}
+app="$volume/Applications/Second Moon.app"
+if [ -L "$app" ]; then die "应用安装目标是符号链接，未替换：$app"; fi
+if [ -e "$app" ]; then
+  id=$(/usr/bin/plutil -extract CFBundleIdentifier raw -o - "$app/Contents/Info.plist" 2>/dev/null) || die "同名应用无法识别，未替换：$app"
+  [ "$id" = cn.skstudio.researchagent.desktop ] || die "同名应用不属于第二月亮，未替换：$app"
+fi
+if [ "$mode" = install ]; then
+  [ -x "$app/Contents/MacOS/research-node" ] && [ -f "$app/Contents/Resources/runtime/scripts/second-moon.mjs" ] || die "缺少已安装的 CLI 运行时"
+fi
+
+# 从目标卷根目录逐级进入；不跟随父目录的符号链接，也不对已有目录执行 chmod/chown。
+cd -P -- "${volume:-/}"
+base=$(/bin/pwd -P)
+expected=${base%/}
+for part in usr local bin; do
+  expected="$expected/$part"
+  [ ! -L "$part" ] || die "拒绝跟随符号链接：$expected"
+  if [ ! -e "$part" ]; then
+    [ "$mode" = install ] || exit 0
+    /bin/mkdir -m 0755 "$part" || die "无法创建：$expected"
+  fi
+  [ -d "$part" ] || die "目标路径不是目录：$expected"
+  cd -P -- "$part"
+  [ "$(/bin/pwd -P)" = "$expected" ] || die "目标父目录已变动，已停止"
+done
+known_launcher() {
+  [ ! -L ./secondmoon ] && [ -f ./secondmoon ] && [ -x ./secondmoon ] &&
+    /usr/bin/cmp -s "$launcher" ./secondmoon
+}
+if [ -e ./secondmoon ] || [ -L ./secondmoon ]; then
+  known_launcher && exit 0
+  conflict
+fi
+[ "$mode" = install ] || exit 0
+# link(2) 原子执行“仅在路径不存在时创建”，不会截断文件，也不会跟随目标符号链接。
+# 源为 Installer 私有脚本目录内的完整 0755 文件；目录卸载后此链接仍保留。
+if ! /bin/link "$launcher" ./secondmoon; then
+  known_launcher && exit 0
+  if [ -e ./secondmoon ] || [ -L ./secondmoon ]; then conflict; fi
+  die "无法安全创建 /usr/local/bin/secondmoon（例如 /usr/local 位于其他卷）。请使用应用内置 CLI；未执行覆盖。"
+fi

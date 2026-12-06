@@ -12,7 +12,7 @@
   "checkpointsTitle": "Puntos de restauración",
   "checkpointNow": "Guardar ahora",
   "checkpointManual": "Guardado manualmente",
-  "checkpointMeta": "{{date}} · {{files}} archivos · {{skipped}} omitidos",
+  "checkpointMeta": "{{date}} — {{files}} archivos — {{skipped}} omitidos",
   "checkpointSkippedHelp": "Los archivos de más de 20 MB y las rutas protegidas no se guardan ni se restauran.",
   "restore": "Restaurar",
   "restoreConfirm": "Los archivos del proyecto volverán a como estaban en «{{label}}» y se eliminarán los creados después. Las rutas protegidas y los archivos grandes no se tocan. Antes se guarda el estado actual, así que se puede deshacer. ¿Restaurar?",

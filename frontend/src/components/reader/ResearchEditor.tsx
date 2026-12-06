@@ -2,6 +2,7 @@ import Editor from '@monaco-editor/react';
 import { useDark } from '../../desktop/appearance';
 import { useEffect, useState } from 'react';
 import { prepareEditor } from '../../editor/runtime';
+import { editorThemeName } from '../../editor/seaBreezeTheme';
 import { formatError } from '../../i18n';
 import { useTranslation } from 'react-i18next';
 import { useDeskPreference } from '../../hooks/useDeskPreference';
@@ -49,7 +50,7 @@ export default function ResearchEditor({
   return (
     <Editor
       path={path}
-      theme={dark ? 'vs-dark' : 'light'}
+      theme={editorThemeName(dark)}
       language={languages[path.split('.').at(-1)?.toLowerCase() || ''] || 'plaintext'}
       value={value}
       onChange={(text) => onChange(text || '')}

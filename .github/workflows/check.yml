@@ -27,14 +27,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run tauri -- build --debug --bundles nsis
-      - name: Install preview to a custom directory and smoke-test the installed runtime
+      - name: Test installed Windows CLI, bundled runtime, and PATH ownership
+        timeout-minutes: 12
         shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $files = @(Get-ChildItem src-tauri/target/debug/bundle/nsis/*-setup.exe)
-          if ($files.Count -ne 1) { throw 'Expected one NSIS installer' }
-          $destination = Join-Path $env:RUNNER_TEMP 'Second Moon installer test'
-          $p = Start-Process $files[0].FullName -ArgumentList "/S /D=$destination" -Wait -PassThru
-          if ($p.ExitCode -ne 0) { throw "NSIS failed: $($p.ExitCode)" }
-          if (!(Test-Path (Join-Path $destination 'research-node.exe'))) { throw 'Missing Node runtime' }
-          node scripts/verify-desktop-runtime.mjs (Join-Path $destination 'research-node.exe') (Join-Path $destination 'runtime')
+        env:
+          SECOND_MOON_RUNNER_KIND: ${{ runner.environment }}
+        run: ./.github/tests/windows-installer.ps1

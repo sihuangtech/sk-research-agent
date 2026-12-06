@@ -67,7 +67,7 @@ export default function MemoryPanel() {
         .map((m) => (
           <div className="record" key={m.id}>
             <small>
-              {m.projectId ? t('projectMemory') : t('personalMemory')} ·{' '}
+              {m.projectId ? t('projectMemory') : t('personalMemory')} —{' '}
               {m.source === 'user' ? t('userEntered') : m.source}
             </small>
             <textarea

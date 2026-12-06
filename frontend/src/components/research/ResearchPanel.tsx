@@ -139,7 +139,7 @@ export default function ResearchPanel() {
                   </summary>
                   <small>
                     {formatDate(event.createdAt)}
-                    {event.durationMs !== undefined && ` · ${event.durationMs} ms`}
+                    {event.durationMs !== undefined && ` — ${event.durationMs} ms`}
                   </small>
                   {event.exitCode !== undefined && (
                     <small>

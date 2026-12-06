@@ -44,7 +44,7 @@ export default function ArtifactHistory({ projectId, path }: { projectId: string
             {runs.map((run) => (
               <li key={run.id}>
                 <small>
-                  {formatDate(run.createdAt)} · {t(`research.execution.${run.phase}`)}
+                  {formatDate(run.createdAt)} — {t(`research.execution.${run.phase}`)}
                 </small>
                 <code>{run.command || run.tool}</code>
                 {run.sessionId && (

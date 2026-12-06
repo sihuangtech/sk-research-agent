@@ -14,7 +14,7 @@
   color: var(--muted);
 }
 .research-view-tabs {
-  background: var(--paper, #15171a);
+  background: var(--paper);
   border: 1px solid var(--line);
   padding: 3px;
   border-radius: 7px;
@@ -25,7 +25,7 @@
   font-size: 11px;
 }
 .research-view-tabs button.active {
-  background: var(--raised, #30382d);
+  background: var(--raised);
   color: var(--accent);
 }
 .research-panel form.research-search {
@@ -42,8 +42,8 @@
   font-size: 11px;
 }
 .research-entry {
-  border-left: 2px solid var(--rule, #6c7d59);
-  background: var(--panel, #1d2023);
+  border-left: 2px solid var(--rule);
+  background: var(--panel);
 }
 .research-entry-meta {
   color: var(--accent);
@@ -65,7 +65,7 @@
   overflow: auto;
 }
 .research-unreviewed {
-  color: var(--error, #c7ad86);
+  color: var(--warn);
   font-size: 10px;
   margin: 6px 0;
 }
@@ -87,7 +87,7 @@
   color: var(--accent);
 }
 .research-source blockquote {
-  border-left: 2px solid var(--rule, #505a48);
+  border-left: 2px solid var(--rule);
   margin: 8px 0;
   padding-left: 10px;
   white-space: pre-wrap;
@@ -105,16 +105,16 @@
 }
 .research-source-state.changed,
 .research-source-state.unavailable {
-  color: var(--error, #e6b08b);
+  color: var(--error);
 }
 .research-source-state.unchanged {
-  color: var(--accent);
+  color: var(--success);
 }
 .research-form {
   padding: 14px;
-  border: 1px solid var(--rule, #4a5542);
+  border: 1px solid var(--rule);
   border-radius: 7px;
-  background: var(--panel, #1d211c);
+  background: var(--panel);
 }
 .research-source-fields {
   display: grid;

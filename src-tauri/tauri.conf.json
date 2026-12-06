@@ -47,6 +47,8 @@
     "windows": {
       "nsis": {
         "displayLanguageSelector": true,
+        "installMode": "currentUser",
+        "installerHooks": "../scripts/windows/secondmoon.nsh",
         "languages": [
           "English", "SimpChinese", "TradChinese", "Japanese", "Korean",
           "French", "German", "Spanish", "PortugueseBR", "Russian"

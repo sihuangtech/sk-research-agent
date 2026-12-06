@@ -11,7 +11,7 @@ const blank: ChatDraft = { text: '', sources: [] };
 export const draftKey = (projectId: string, sessionId: string) =>
   JSON.stringify([projectId, sessionId]);
 export const sourceLabel = (source: DraftSource) =>
-  source.path + (source.page ? ' · p. ' + source.page : '');
+  source.path + (source.page ? ' — p. ' + source.page : '');
 export const sameSource = (a: DraftSource, b: DraftSource) =>
   a.path === b.path && a.page === b.page && a.quote === b.quote;
 export const addSource = (draft: ChatDraft, source: DraftSource): ChatDraft =>

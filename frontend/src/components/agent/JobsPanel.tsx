@@ -59,7 +59,7 @@ export default function JobsPanel() {
             <code>{j.command}</code>
           </summary>
           <small>
-            {formatDate(j.createdAt)} · {j.id.slice(0, 8)}
+            {formatDate(j.createdAt)} — {j.id.slice(0, 8)}
           </small>
           {j.noticeCode && <p>{serviceMessage(j.noticeCode)}</p>}
           <pre>{j.log || t('waitingOutput')}</pre>

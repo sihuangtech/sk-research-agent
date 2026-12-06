@@ -1,4 +1,6 @@
 {
+  "aboutPurpose": "Second Moon es tu asistente personal de investigación. Parte de una pregunta, contrasta la literatura, diseña y ejecuta experimentos y redacta un borrador a partir de los resultados en el mismo proyecto.",
+  "aboutEvidence": "Los fragmentos, las páginas y los registros de ejecución permiten rastrear cada afirmación. Los archivos quedan en tu equipo; el modelo recibe lo necesario para cada solicitud. Tú decides qué conclusiones se sostienen y cuándo publicar.",
   "deviceGroup": "En este dispositivo",
   "agentGroup": "Asistente de investigación",
   "application": "Aplicación",
@@ -114,7 +116,7 @@
   "save": "Guardar conexión",
   "test": "Probar conexión",
   "testHint": "La prueba usa la configuración guardada y consume una pequeña cantidad de cuota.",
-  "testSuccess": "Conectado · {{latency}} ms",
+  "testSuccess": "Conectado — {{latency}} ms",
   "signOut": "Cerrar sesión",
   "removeKey": "Eliminar clave guardada",
   "remove": "Eliminar conexión",

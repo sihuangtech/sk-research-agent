@@ -38,7 +38,7 @@
   "researchExecutionDescription": "Lire les événements d’outils et de commandes observés par l’application. Une exécution terminée ne valide pas une conclusion.",
   "trayShow": "Ouvrir Second Moon",
   "trayQuit": "Quitter et arrêter les tâches locales",
-  "trayTooltip": "Second Moon · En arrière-plan",
+  "trayTooltip": "Second Moon — En arrière-plan",
   "windowTitle": "Second Moon",
   "toolCall": "Appel d’outil",
   "pdfLabel": "Lire un article PDF",

@@ -1,0 +1,52 @@
+/* 海风标识的深海蓝和天蓝只用于界面层次与交互，警告/失败/成功保留独立语义。
+   编辑器从同一组 CSS 属性读取颜色，避免桌面与编辑区域各自维护一份色表。 */
+:root {
+  color-scheme: dark;
+  --paper: #101c2b;
+  --rail: #122235;
+  --panel: #182b40;
+  --raised: #223b55;
+  --active: #214764;
+  --line: #344b61;
+  --rule: #7992a9;
+  --ink: #edf6ff;
+  --subtle: #c3d5e5;
+  --muted: #a4b9cd;
+  --accent: #82cfff;
+  --link: #8edaff;
+  --button: #79c5ff;
+  --button-hover: #a1dcff;
+  --on-button: #09223a;
+  --success: #8ae1cf;
+  --warn: #ffd195;
+  --warn-surface: #332b24;
+  --error: #ffb4ae;
+  --error-surface: #392730;
+  --editor-selection: #245076;
+  --backdrop: #03101fb3;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --paper: #fbfdff;
+  --rail: #eaf2fa;
+  --panel: #f1f6fc;
+  --raised: #e0ebf7;
+  --active: #d8eafa;
+  --line: #bdcede;
+  --rule: #698199;
+  --ink: #142b43;
+  --subtle: #354f69;
+  --muted: #506780;
+  --accent: #145a99;
+  --link: #085fa8;
+  --button: #145ba2;
+  --button-hover: #0b4a89;
+  --on-button: #ffffff;
+  --success: #176552;
+  --warn: #824003;
+  --warn-surface: #fff3df;
+  --error: #a83233;
+  --error-surface: #fff0f0;
+  --editor-selection: #c6e3fa;
+  --backdrop: #162f4c70;
+}

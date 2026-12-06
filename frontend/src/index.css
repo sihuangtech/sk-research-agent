@@ -4,6 +4,7 @@
 @import "@fontsource/tinos/latin-700-italic.css";
 @import "@fontsource-variable/noto-serif-sc";
 @import "tailwindcss";
+@import "./styles/sea-breeze.css";
 @import "./styles/base.css";
 @import "./styles/sidebar.css";
 @import "./styles/conversation.css";

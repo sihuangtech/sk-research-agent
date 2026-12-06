@@ -41,6 +41,7 @@ if (mac) {
     throw new Error('Configure Tauri Apple notarization credentials for the app.');
 }
 const cli = resolve('node_modules/@tauri-apps/cli/tauri.js');
+if (!mac) env.SECOND_MOON_SIGN_WINDOWS_CLI = '1';
 run(process.execPath, [
   cli,
   'build',

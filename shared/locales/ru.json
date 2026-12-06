@@ -38,7 +38,7 @@
   "researchExecutionDescription": "Прочитать события инструментов и команд, зафиксированные приложением. Завершение не подтверждает научный вывод.",
   "trayShow": "Открыть Second Moon",
   "trayQuit": "Выйти и остановить локальные задания",
-  "trayTooltip": "Second Moon · Работает в фоне",
+  "trayTooltip": "Second Moon — Работает в фоне",
   "windowTitle": "Second Moon",
   "toolCall": "Вызов инструмента",
   "pdfLabel": "Прочитать статью в PDF",

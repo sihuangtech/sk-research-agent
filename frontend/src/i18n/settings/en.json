@@ -1,4 +1,6 @@
 {
+  "aboutPurpose": "Second Moon is your personal research agent. Start with a question, compare the literature, plan and run an experiment, then draft a paper from the results in the same project.",
+  "aboutEvidence": "Source passages, page numbers and execution records let you trace what supports a claim. Project files stay on your computer; requests to the model may include the material needed for that turn. You decide which conclusions hold and what is ready to publish.",
   "deviceGroup": "On this device",
   "agentGroup": "Research agent",
   "application": "Application",
@@ -114,7 +116,7 @@
   "save": "Save connection",
   "test": "Test connection",
   "testHint": "Tests use the saved configuration and consume a small amount of provider quota.",
-  "testSuccess": "Connected · {{latency}} ms",
+  "testSuccess": "Connected — {{latency}} ms",
   "signOut": "Sign out",
   "removeKey": "Remove saved key",
   "remove": "Remove connection",

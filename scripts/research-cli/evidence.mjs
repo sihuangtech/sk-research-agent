@@ -27,7 +27,7 @@ export function auditMarkdown({ records, events }) {
     lines.push(`- [${e.kind}/${e.status}] ${e.title}（${e.author}，${e.id}）`);
     for (const s of e.sources)
       lines.push(
-        `  - ${s.path || s.url}${s.page ? ' · p.' + s.page : ''} · ${s.verification} · ${s.state}`,
+        `  - ${s.path || s.url}${s.page ? ' — p.' + s.page : ''} — ${s.verification} — ${s.state}`,
       );
   }
   if (!records.length) lines.push('- 暂无登记证据。');
@@ -35,10 +35,10 @@ export function auditMarkdown({ records, events }) {
   if (!events.length) lines.push('- 暂无执行事件。');
   for (const ev of events) {
     lines.push(
-      `- ${ev.tool} · ${ev.phase}${ev.exitCode != null ? ' · exit=' + ev.exitCode : ''} · ${ev.id}`,
+      `- ${ev.tool} — ${ev.phase}${ev.exitCode != null ? ' — exit=' + ev.exitCode : ''} — ${ev.id}`,
     );
     for (const f of ev.files || [])
-      lines.push(`  - ${f.path || f.url} · ${f.sha256 || '无已登记哈希'}`);
+      lines.push(`  - ${f.path || f.url} — ${f.sha256 || '无已登记哈希'}`);
   }
   return safeText(lines.join('\n'));
 }
@@ -60,7 +60,7 @@ export function manuscript(snapshot) {
   const last = chunks.at(-1);
   if (!last?.text.trim()) throw new Error('未发现可导出的论文正文。请先完成 draft 或 final 阶段。');
   return safeText(
-    `> 第二月亮导出：${last.stage === 'draft' ? '草稿' : '终稿候选，仍需作者审阅'} · 研究会话 ${snapshot.conversation.id}\n\n${last.text.trim()}`,
+    `> 第二月亮导出：${last.stage === 'draft' ? '草稿' : '终稿候选，仍需作者审阅'} — 研究会话 ${snapshot.conversation.id}\n\n${last.text.trim()}`,
   );
 }
 

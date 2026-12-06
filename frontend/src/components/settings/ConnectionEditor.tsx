@@ -142,7 +142,7 @@ export default function ConnectionEditor({
       <ConnectionEditorHeading provider={saved || draft} preset={preset} act={act} />
       {saved?.accountLabel && (
         <p className="account-identity">
-          {t('account')}: {saved.accountLabel} <small>· {saved.id.slice(0, 8)}</small>
+          {t('account')}: {saved.accountLabel} <small>— {saved.id.slice(0, 8)}</small>
         </p>
       )}
       <form className="connection-form" onSubmit={(e) => void save(e)}>

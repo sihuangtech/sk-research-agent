@@ -40,7 +40,7 @@
   },
   {
     "id": "zai-plan",
-    "name": "Z.AI · GLM Coding Plan",
+    "name": "Z.AI — GLM Coding Plan",
     "group": "international",
     "authMethod": "api_key",
     "billing": "coding-plan",
@@ -52,7 +52,7 @@
   },
   {
     "id": "glm-plan-cn",
-    "name": "智谱 · GLM Coding Plan",
+    "name": "智谱 — GLM Coding Plan",
     "group": "china",
     "authMethod": "api_key",
     "billing": "coding-plan",
@@ -64,7 +64,7 @@
   },
   {
     "id": "kimi-plan",
-    "name": "Kimi Code · Key",
+    "name": "Kimi Code — Key",
     "group": "china",
     "authMethod": "api_key",
     "billing": "coding-plan",
@@ -76,7 +76,7 @@
   },
   {
     "id": "minimax-plan",
-    "name": "MiniMax · M Plan",
+    "name": "MiniMax — M Plan",
     "group": "international",
     "authMethod": "api_key",
     "billing": "coding-plan",
@@ -88,7 +88,7 @@
   },
   {
     "id": "minimax-plan-cn",
-    "name": "MiniMax · Coding Plan CN",
+    "name": "MiniMax — Coding Plan CN",
     "group": "china",
     "authMethod": "api_key",
     "billing": "coding-plan",
@@ -100,7 +100,7 @@
   },
   {
     "id": "qwen-plan",
-    "name": "Qwen · Coding Plan",
+    "name": "Qwen — Coding Plan",
     "group": "international",
     "authMethod": "api_key",
     "billing": "coding-plan",
@@ -112,7 +112,7 @@
   },
   {
     "id": "qwen-plan-cn",
-    "name": "阿里云百炼 · Coding Plan",
+    "name": "阿里云百炼 — Coding Plan",
     "group": "china",
     "authMethod": "api_key",
     "billing": "coding-plan",
@@ -124,7 +124,7 @@
   },
   {
     "id": "qwen-token",
-    "name": "Qwen · Token Plan Team (International)",
+    "name": "Qwen — Token Plan Team (International)",
     "group": "international",
     "authMethod": "api_key",
     "billing": "coding-plan",
@@ -136,7 +136,7 @@
   },
   {
     "id": "qwen-token-cn",
-    "name": "千问 · Token Plan 团队版（中国内地）",
+    "name": "千问 — Token Plan 团队版（中国内地）",
     "group": "china",
     "authMethod": "api_key",
     "billing": "coding-plan",
@@ -148,7 +148,7 @@
   },
   {
     "id": "mimo-plan-cn",
-    "name": "Xiaomi MiMo · Token Plan CN",
+    "name": "Xiaomi MiMo — Token Plan CN",
     "group": "china",
     "authMethod": "api_key",
     "billing": "coding-plan",
@@ -160,7 +160,7 @@
   },
   {
     "id": "qwen-personal",
-    "name": "Qwen · Token Plan Individual (International)",
+    "name": "Qwen — Token Plan Individual (International)",
     "group": "international",
     "authMethod": "api_key",
     "billing": "coding-plan",
@@ -172,7 +172,7 @@
   },
   {
     "id": "qwen-personal-cn",
-    "name": "千问 · Token Plan 个人版（中国内地）",
+    "name": "千问 — Token Plan 个人版（中国内地）",
     "group": "china",
     "authMethod": "api_key",
     "billing": "coding-plan",
@@ -184,7 +184,7 @@
   },
   {
     "id": "mimo-plan-ams",
-    "name": "Xiaomi MiMo · Token Plan (Amsterdam)",
+    "name": "Xiaomi MiMo — Token Plan (Amsterdam)",
     "group": "international",
     "authMethod": "api_key",
     "billing": "coding-plan",
@@ -196,7 +196,7 @@
   },
   {
     "id": "mimo-plan-sgp",
-    "name": "Xiaomi MiMo · Token Plan (Singapore)",
+    "name": "Xiaomi MiMo — Token Plan (Singapore)",
     "group": "international",
     "authMethod": "api_key",
     "billing": "coding-plan",

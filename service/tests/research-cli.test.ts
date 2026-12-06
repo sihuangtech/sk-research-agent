@@ -72,7 +72,7 @@ test('CLI pipeline persists actual stage responses, resumes, checks sources and 
       '--quote',
       'local evidence',
     );
-    assert.match((await run('audit', '--session', id)).stdout, /excerpt-matched · unchanged/);
+    assert.match((await run('audit', '--session', id)).stdout, /excerpt-matched — unchanged/);
     await run(
       'pipeline',
       '--from',
@@ -92,7 +92,7 @@ test('CLI pipeline persists actual stage responses, resumes, checks sources and 
     assert.match(text, /notes\.md/);
     await assert.rejects(run('export', '--session', id, '--output', 'paper.md'), /EEXIST/);
     await writeFile(join(f.workspace, 'notes.md'), 'changed');
-    assert.match((await run('audit', '--session', id)).stdout, /excerpt-matched · changed/);
+    assert.match((await run('audit', '--session', id)).stdout, /excerpt-matched — changed/);
     assert.match((await run('status', '--session', id)).stdout, /workflow: final/);
     assert.match((await run('stop', '--session', id)).stdout, /本会话已停止/);
     assert.ok(!(await run('providers')).stdout.includes('test-secret'));

@@ -121,7 +121,7 @@ export function registerPartner({ app, store, agent, changed }: RouteContext) {
       }));
     if (!records.length) throw new DomainError('reportNoRecords');
     const kindName = task(locale, input.kind);
-    const title = `${kindName} · ${localDate()}`;
+    const title = `${kindName} — ${localDate()}`;
     const prompt = task(locale, 'report', {
       title,
       kind: kindName,

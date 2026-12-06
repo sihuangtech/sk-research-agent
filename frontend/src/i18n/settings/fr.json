@@ -1,4 +1,6 @@
 {
+  "aboutPurpose": "Second Moon est votre assistant de recherche personnel. Partez d’une question, comparez les publications, concevez une expérience, réalisez-la et rédigez un premier article à partir des résultats, dans le même projet.",
+  "aboutEvidence": "Extraits, pages et journaux d’exécution permettent de retrouver les sources d’une conclusion. Les fichiers restent sur votre ordinateur ; le modèle reçoit les éléments nécessaires à chaque requête. Vous jugez des conclusions et de la publication.",
   "deviceGroup": "Sur cet appareil",
   "agentGroup": "Assistant de recherche",
   "application": "Application",
@@ -114,7 +116,7 @@
   "save": "Enregistrer",
   "test": "Tester la connexion",
   "testHint": "Le test utilise la configuration enregistrée et consomme une petite quantité de quota.",
-  "testSuccess": "Connecté · {{latency}} ms",
+  "testSuccess": "Connecté — {{latency}} ms",
   "signOut": "Se déconnecter",
   "removeKey": "Retirer la clé enregistrée",
   "remove": "Retirer la connexion",

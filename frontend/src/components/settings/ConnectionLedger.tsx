@@ -115,8 +115,8 @@ export default function ConnectionLedger({
                       )}
                     </div>
                     <span className="ledger-source">
-                      {preset?.name || t('custom')} ·{' '}
-                      {auth !== 'none' && `${t(auth === 'oauth' ? 'oauth' : 'apiKey')} · `}
+                      {preset?.name || t('custom')} —{' '}
+                      {auth !== 'none' && `${t(auth === 'oauth' ? 'oauth' : 'apiKey')} — `}
                       {t(billingLabel(p.presetId, billing))}
                     </span>
                     <dl className="ledger-facts">

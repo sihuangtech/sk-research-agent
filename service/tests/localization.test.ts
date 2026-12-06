@@ -50,7 +50,7 @@ test('Every registered language has complete UI, service and response resources'
     interpolation: { escapeValue: false },
     resources: { en: { translation: en }, 'zh-CN': { translation: zh } },
   });
-  assert.equal(i18n.t('currentProjectPath', { path: '/research' }), 'Current project · /research');
+  assert.equal(i18n.t('currentProjectPath', { path: '/research' }), 'Current project — /research');
   assert.equal(i18n.t('status.running'), 'Running');
   await i18n.changeLanguage('zh-CN');
   assert.equal(i18n.t('status.running'), '执行中');

@@ -12,7 +12,7 @@
   "checkpointsTitle": "檢查點",
   "checkpointNow": "立即儲存",
   "checkpointManual": "手動儲存",
-  "checkpointMeta": "{{date}} · {{files}} 個檔案 · 略過 {{skipped}} 個",
+  "checkpointMeta": "{{date}} — {{files}} 個檔案 — 略過 {{skipped}} 個",
   "checkpointSkippedHelp": "超過 20 MB 的檔案和受保護路徑不會被儲存，也不會被還原。",
   "restore": "還原到這裡",
   "restoreConfirm": "專案檔案將回到「{{label}}」時的狀態，之後新建的檔案會被刪除；受保護路徑和大型檔案不受影響。還原前會自動儲存目前狀態，可以復原。確定還原？",

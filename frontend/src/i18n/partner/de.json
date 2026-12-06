@@ -12,7 +12,7 @@
   "checkpointsTitle": "Wiederherstellungspunkte",
   "checkpointNow": "Jetzt speichern",
   "checkpointManual": "Manuell gespeichert",
-  "checkpointMeta": "{{date}} · {{files}} Dateien · {{skipped}} ausgelassen",
+  "checkpointMeta": "{{date}} — {{files}} Dateien — {{skipped}} ausgelassen",
   "checkpointSkippedHelp": "Dateien über 20 MB und geschützte Pfade werden weder gespeichert noch wiederhergestellt.",
   "restore": "Wiederherstellen",
   "restoreConfirm": "Die Projektdateien werden auf den Stand von „{{label}}“ zurückgesetzt, später angelegte Dateien werden entfernt. Geschützte Pfade und große Dateien bleiben unberührt. Der aktuelle Stand wird vorher gespeichert und lässt sich wiederherstellen. Fortfahren?",

@@ -10,26 +10,26 @@
   font-size: 12px;
   font-weight: 600;
   margin-bottom: 12px;
-  color: var(--green, #cbd4bf);
+  color: var(--accent);
 }
 .message-author span {
   font-size: 8px;
   letter-spacing: 1.2px;
-  color: var(--subtle, #6f7782);
+  color: var(--subtle);
   font-weight: 400;
 }
 .message.user {
-  background: var(--panel, #292c31);
+  background: var(--panel);
   padding: 15px 18px;
   border-radius: 8px;
 }
 .message.user .message-author {
-  color: var(--ink, #b8c2d0);
+  color: var(--ink);
 }
 .markdown {
   font-size: var(--message-text-size, 13px);
   line-height: 1.9;
-  color: var(--ink, #d2d5dc);
+  color: var(--ink);
 }
 .markdown p {
   margin: 0 0 12px;
@@ -54,16 +54,16 @@
 .markdown td,
 .markdown th {
   padding: 8px;
-  border-bottom: 1px solid var(--rule, #3a3d43);
+  border-bottom: 1px solid var(--rule);
 }
 .markdown blockquote {
-  border-left: 2px solid var(--rule, #80926b);
+  border-left: 2px solid var(--rule);
   padding-left: 14px;
-  color: var(--subtle, #9fa9ad);
+  color: var(--subtle);
 }
 .markdown code {
   font-size: calc(var(--message-text-size, 13px) - 2px);
-  background: var(--paper, #14161a);
+  background: var(--paper);
   padding: 2px 4px;
   border-radius: 4px;
 }
@@ -83,7 +83,7 @@
   align-items: center;
   gap: 7px;
   cursor: pointer;
-  color: var(--subtle, #aab4c0);
+  color: var(--subtle);
 }
 .message.tool summary span {
   margin-left: auto;
@@ -95,24 +95,24 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--green, #a2b393);
+  color: var(--accent);
   margin: 13px 0;
 }
 .queued {
-  color: var(--link, #96a9bc);
+  color: var(--link);
 }
 .pulse {
   width: 6px;
   height: 6px;
-  background: var(--green, #b5c89a);
+  background: var(--accent);
   border-radius: 50%;
   flex-shrink: 0;
   animation: pulse 1.6s infinite;
 }
 .error-banner,
 .session-error {
-  background: var(--panel, #412b25);
-  color: var(--error, #eab9a6);
+  background: var(--error-surface);
+  color: var(--error);
   font-size: 12px;
   padding: 12px 18px;
   line-height: 1.7;
@@ -131,5 +131,5 @@
   border-radius: 6px;
 }
 .bad {
-  color: var(--error, #e6ac96);
+  color: var(--error);
 }

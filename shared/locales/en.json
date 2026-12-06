@@ -38,7 +38,7 @@
   "researchExecutionDescription": "Read app-observed project tool and command events. Completion means execution ended, not that a conclusion is valid.",
   "trayShow": "Open Second Moon",
   "trayQuit": "Quit and stop local jobs",
-  "trayTooltip": "Second Moon · Running in background",
+  "trayTooltip": "Second Moon — Running in background",
   "windowTitle": "Second Moon",
   "toolCall": "Tool call",
   "pdfLabel": "Read paper PDF",

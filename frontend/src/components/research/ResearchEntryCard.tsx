@@ -30,8 +30,8 @@ export default function ResearchEntryCard({
       </div>
       <h3>{entry.title}</h3>
       <small>
-        {formatDate(entry.createdAt)} ·{' '}
-        {t(entry.author === 'user' ? 'researchUser' : 'researchAgent')} ·{' '}
+        {formatDate(entry.createdAt)} —{' '}
+        {t(entry.author === 'user' ? 'researchUser' : 'researchAgent')} —{' '}
         {partner('recordId', { id: entry.id.slice(0, 8) })}
       </small>
       {entry.author === 'agent' && <p className="research-unreviewed">{t('researchUnreviewed')}</p>}
@@ -39,7 +39,7 @@ export default function ResearchEntryCard({
       {entry.sources.map((source, index) => (
         <div className="research-source" key={`${source.path || source.url}:${index}`}>
           <small>
-            {t(source.role === 'artifact' ? 'researchArtifact' : 'researchSource')} ·{' '}
+            {t(source.role === 'artifact' ? 'researchArtifact' : 'researchSource')} —{' '}
             {t(`research.verification.${source.verification}`)}
           </small>
           {source.path && (
@@ -48,7 +48,7 @@ export default function ResearchEntryCard({
               onClick={() => openFile(source.path!, source.page)}
             >
               {source.path}
-              {source.page && ` · p. ${source.page}`}
+              {source.page && ` — p. ${source.page}`}
             </button>
           )}
           {source.url && (
@@ -89,7 +89,7 @@ export default function ResearchEntryCard({
           {t('researchRelated')}:{' '}
           {entry.relatedIds
             .map((id) => entries.find((value) => value.id === id)?.title || id)
-            .join(' · ')}
+            .join(' — ')}
         </small>
       )}
       {entry.supersedesId && <small>{t('researchRevision')}</small>}

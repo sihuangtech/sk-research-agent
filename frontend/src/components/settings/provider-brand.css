@@ -2,7 +2,7 @@
   display: inline-grid;
   flex: 0 0 auto;
   place-items: center;
-  color: var(--text);
+  color: var(--ink);
 }
 
 .provider-brand-mark > img {

@@ -48,5 +48,5 @@
   background: var(--accent);
 }
 .preference-switch[aria-checked="true"]::after {
-  background: var(--paper, #191a1d);
+  background: var(--paper);
 }

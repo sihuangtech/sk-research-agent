@@ -24,6 +24,9 @@ export default function SettingsContent({ page, onClose }: { page: PageId; onClo
       <div className="settings-about">
         <img src="/brand/app-icon.png?v=2" width="68" height="68" alt="" />
         <h3>{d('windowTitle')}</h3>
+        <p className="about-subtitle">{a('agent')}</p>
+        <p className="about-purpose">{t('aboutPurpose')}</p>
+        <p className="about-evidence">{t('aboutEvidence')}</p>
         <dl>
           <dt>{t('versionLabel')}</dt>
           <dd>{info.version}</dd>

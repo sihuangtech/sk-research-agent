@@ -12,7 +12,7 @@
   "checkpointsTitle": "Checkpoints",
   "checkpointNow": "Save now",
   "checkpointManual": "Saved manually",
-  "checkpointMeta": "{{date}} · {{files}} files · {{skipped}} skipped",
+  "checkpointMeta": "{{date}} — {{files}} files — {{skipped}} skipped",
   "checkpointSkippedHelp": "Files over 20 MB and protected paths are neither saved nor restored.",
   "restore": "Restore",
   "restoreConfirm": "Project files will go back to how they were at “{{label}}”, and files created since will be removed. Protected paths and large files are not affected. The current state is saved first, so this can be undone. Restore?",

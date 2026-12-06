@@ -76,4 +76,29 @@ if (process.platform === 'darwin') {
   else await copyFile(process.execPath, nodePath);
 } else await copyFile(process.execPath, nodePath);
 await chmod(nodePath, 0o755);
+if (process.platform === 'win32') {
+  const launcher = join(binaries, 'secondmoon-windows.exe');
+  execFileSync(
+    'rustc',
+    [
+      '--edition=2021',
+      '-C',
+      'opt-level=s',
+      '-C',
+      'strip=symbols',
+      '-C',
+      'panic=abort',
+      '-C',
+      'target-feature=+crt-static',
+      join(root, 'scripts/windows/secondmoon.rs'),
+      '-o',
+      launcher,
+    ],
+    { stdio: 'inherit' },
+  );
+  if (process.env.SECOND_MOON_SIGN_WINDOWS_CLI === '1') {
+    const { signLauncher } = await import('./windows/sign-launcher.mjs');
+    signLauncher(launcher);
+  }
+}
 console.log(`已准备官方 Node 运行时及 npm 发布依赖：${target}`);

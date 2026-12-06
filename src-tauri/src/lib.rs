@@ -1,4 +1,6 @@
 mod data_dir;
+#[cfg(target_os = "macos")]
+mod cli_launcher;
 mod localization;
 #[cfg(target_os = "macos")]
 mod mac_menu;
@@ -144,6 +146,8 @@ pub fn run() {
             }
         })
         .setup(|app| {
+            #[cfg(target_os = "macos")]
+            cli_launcher::on_launch();
             let listener = TcpListener::bind(("127.0.0.1", 0))?;
             let address = listener.local_addr()?;
             drop(listener);

@@ -1,13 +1,9 @@
 :root {
   font-family: Tinos, "Noto Serif SC Variable", serif;
-  color: var(--ink, #d8dadf);
-  background: var(--paper, #191a1d);
+  color: var(--ink);
+  background: var(--paper);
   font-synthesis: none;
   font-size: 13px;
-  color-scheme: dark;
-  --line: #303237;
-  --muted: #92969f;
-  --accent: #c2d1aa;
 }
 * {
   box-sizing: border-box;
@@ -37,10 +33,10 @@ button {
   transition: background 0.15s;
 }
 button:hover {
-  background: var(--raised, #303239);
+  background: var(--raised);
 }
 button:disabled {
-  opacity: 0.4;
+  color: var(--muted);
   cursor: not-allowed;
 }
 button:focus-visible,
@@ -51,8 +47,8 @@ a:focus-visible {
 input,
 textarea,
 select {
-  background: var(--paper, #191b1f);
-  border: 1px solid var(--rule, #3b3e45);
+  background: var(--paper);
+  border: 1px solid var(--rule);
   border-radius: 6px;
   padding: 9px 10px;
   color: inherit;
@@ -62,7 +58,8 @@ select {
 input:focus,
 textarea:focus,
 select:focus {
-  border-color: var(--rule, #8b9c78);
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
 }
 textarea {
   resize: vertical;
@@ -73,7 +70,7 @@ label {
   flex-direction: column;
   gap: 7px;
   font-size: 12px;
-  color: var(--subtle, #b8bdc6);
+  color: var(--subtle);
 }
 small,
 .muted {
@@ -96,12 +93,16 @@ pre {
   word-break: break-word;
   font-size: 12px;
   line-height: 1.65;
-  background: var(--paper, #151619);
+  background: var(--paper);
   padding: 12px;
   border-radius: 5px;
   max-height: 420px;
   overflow: auto;
 }
 a {
-  color: var(--green, #bdd0ad);
+  color: var(--link);
+}
+::selection {
+  color: var(--ink);
+  background: var(--editor-selection);
 }

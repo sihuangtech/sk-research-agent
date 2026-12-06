@@ -67,7 +67,7 @@ export default function SelectionEvidenceDialog({ source, onCancel, onSaved }: P
     >
       <h2 id={titleId}>{t('recordSelection')}</h2>
       <p className="evidence-origin">
-        <bdi>{source.path}</bdi> · {t('researchSourcePage')} {source.page}
+        <bdi>{source.path}</bdi> — {t('researchSourcePage')} {source.page}
       </p>
       <form onSubmit={(e) => void save(e)}>
         <label>

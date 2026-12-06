@@ -49,7 +49,7 @@ export async function login(call, providerId) {
         const choices = auth.prompt.options
           ?.map((o) => `${o.value ?? o.id}: ${o.label}`)
           .join(' / ');
-        const value = await ask([auth.prompt.message, choices].filter(Boolean).join(' · '), true);
+        const value = await ask([auth.prompt.message, choices].filter(Boolean).join(' — '), true);
         await call(`/provider-logins/${id}/answer`, 'POST', { promptId: lastPrompt, value });
       }
       await wait(600);

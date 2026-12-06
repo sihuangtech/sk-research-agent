@@ -38,7 +38,7 @@
   "researchExecutionDescription": "Von der App beobachtete Werkzeug- und Befehlsereignisse lesen. Ein Abschluss bestätigt keine Schlussfolgerung.",
   "trayShow": "Second Moon öffnen",
   "trayQuit": "Beenden und lokale Aufträge stoppen",
-  "trayTooltip": "Second Moon · Läuft im Hintergrund",
+  "trayTooltip": "Second Moon — Läuft im Hintergrund",
   "windowTitle": "Second Moon",
   "toolCall": "Werkzeugaufruf",
   "pdfLabel": "Publikations-PDF lesen",
