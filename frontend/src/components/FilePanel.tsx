@@ -1,104 +1,97 @@
-import { Check, ChevronRight, Download, FileText, Folder } from 'lucide-react';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { ChevronDown, ChevronRight, FileText, Folder } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FileEntry, Project } from '../../../shared/contracts';
-import { fileBlob, request } from '../api';
+import { request } from '../api';
+import { readingMemory, validPage } from '../state/reader';
+import { useWorkbench } from '../state/WorkbenchContext';
+import FileDocument from './FileDocument';
 
-const ResearchEditor = lazy(() => import('../components/ResearchEditor'));
-const PdfViewer = lazy(() => import('../components/PdfViewer'));
-
-export default function FilePanel({
-  project,
-  revision,
-  onError,
-  initialPath = '',
-}: {
+interface Props {
   project?: Project;
   revision: number;
   onError: (error: unknown) => void;
   initialPath?: string;
-}) {
-  const { t } = useTranslation();
+  initialPage?: number;
+  requestId?: number;
+}
+const parent = (path: string) => path.replace(/[^/\\]+$/, '').replace(/[/\\]$/, '') || '.';
 
-  const [directory, setDirectory] = useState('.');
+function ProjectFiles({
+  project,
+  revision,
+  onError,
+  initialPath,
+  initialPage,
+  requestId,
+}: Props & { project: Project }) {
+  const { t } = useTranslation();
+  const { attachSource } = useWorkbench();
+  const id = project.id;
+  const [selected, setSelected] = useState(() => {
+    const path = readingMemory.lastFile(id);
+    return { path, page: readingMemory.page(id, path) };
+  });
+  const [directory, setDirectory] = useState(() => parent(selected.path));
+  const [browsing, setBrowsing] = useState(!selected.path);
   const [entries, setEntries] = useState<FileEntry[]>([]);
-  const [file, setFile] = useState('');
-  const [content, setContent] = useState('');
-  const [original, setOriginal] = useState('');
-  const [preview, setPreview] = useState('');
-  const [saving, setSaving] = useState(false);
-  const epoch = useRef(0);
+  const open = useCallback(
+    (path: string, requestedPage?: number) => {
+      const page =
+        requestedPage === undefined ? readingMemory.page(id, path) : validPage(requestedPage);
+      readingMemory.rememberFile(id, path);
+      if (requestedPage !== undefined) readingMemory.rememberPage(id, path, page);
+      setSelected({ path, page });
+      setDirectory(parent(path));
+      setBrowsing(false);
+    },
+    [id],
+  );
   useEffect(() => {
-    setDirectory('.');
-    setFile('');
-    setContent('');
-    setOriginal('');
-    setPreview('');
-    epoch.current++;
-  }, [project?.id]);
+    if (initialPath && readingMemory.consume(id, initialPath, initialPage, requestId))
+      open(initialPath, initialPage);
+  }, [id, initialPath, initialPage, requestId, open]);
   useEffect(() => {
-    if (!project) return;
+    if (!browsing) return;
     const controller = new AbortController();
+    setEntries([]);
     void request<FileEntry[]>(
-      `/projects/${project.id}/files?path=${encodeURIComponent(directory)}`,
+      `/projects/${id}/files?path=${encodeURIComponent(directory)}`,
       'GET',
       undefined,
       controller.signal,
     )
-      .then(setEntries)
+      .then((items) => {
+        if (!controller.signal.aborted) setEntries(items);
+      })
       .catch((e) => {
         if (!controller.signal.aborted) onError(e);
       });
     return () => controller.abort();
-  }, [project, directory, revision, onError]);
-  useEffect(
-    () => () => {
-      if (preview) URL.revokeObjectURL(preview);
+  }, [id, browsing, directory, revision, onError]);
+  const changePage = useCallback(
+    (page: number) => {
+      readingMemory.rememberPage(id, selected.path, page);
+      setSelected((current) => (current.path === selected.path ? { ...current, page } : current));
     },
-    [preview],
+    [id, selected.path],
   );
-  async function openFile(entry: FileEntry) {
-    if (content !== original && !window.confirm(t('discardChanges'))) return;
-    if (entry.directory) {
-      setDirectory(entry.path);
-      return;
-    }
-    if (!project) return;
-    const version = ++epoch.current;
-    try {
-      if (/\.(pdf|png|jpe?g|webp)$/i.test(entry.path)) {
-        const blob = await fileBlob(project.id, entry.path);
-        if (version !== epoch.current) return;
-        setPreview(URL.createObjectURL(blob));
-        setContent('');
-        setOriginal('');
-      } else {
-        const result = await request<{ content: string }>(
-          `/projects/${project.id}/file?path=${encodeURIComponent(entry.path)}`,
-        );
-        if (version !== epoch.current) return;
-        setContent(result.content);
-        setOriginal(result.content);
-        setPreview('');
-      }
-      setFile(entry.path);
-    } catch (e) {
-      onError(e);
-    }
-  }
-  useEffect(() => {
-    if (initialPath && project)
-      void openFile({ path: initialPath, name: initialPath, directory: false, size: 0 });
-  }, [initialPath, project?.id]);
   return (
     <section className="file-panel">
       <div className="panel-heading">
-        <h2>{t('projectFiles')}</h2>
+        <h2>
+          <button
+            type="button"
+            disabled={!selected.path}
+            aria-expanded={browsing}
+            onClick={() => setBrowsing(!browsing)}
+          >
+            {browsing ? <ChevronDown size={14} /> : <ChevronRight size={14} />} {t('projectFiles')}
+          </button>
+        </h2>
         <span>{t('local')}</span>
       </div>
-      {!project ? (
-        <p className="muted padded">{t('fileEmpty')}</p>
-      ) : (
+      {browsing && (
         <>
           <div className="file-breadcrumb">
             <button onClick={() => setDirectory('.')}>{project.name}</button>
@@ -106,93 +99,51 @@ export default function FilePanel({
               <>
                 <ChevronRight size={13} />
                 <span>{directory}</span>
-                <button
-                  onClick={() =>
-                    setDirectory(
-                      directory.replace(/[\\/][^\\/]+$/, '') === directory
-                        ? '.'
-                        : directory.replace(/[\\/][^\\/]+$/, ''),
-                    )
-                  }
-                >
-                  {t('parentFolder')}
-                </button>
+                <button onClick={() => setDirectory(parent(directory))}>{t('parentFolder')}</button>
               </>
             )}
           </div>
           <div className="file-list">
-            {entries.map((e) => (
+            {entries.map((entry) => (
               <button
-                title={e.path}
-                key={e.path}
-                className={file === e.path ? 'active' : ''}
-                onClick={() => void openFile(e)}
+                title={entry.path}
+                key={entry.path}
+                className={selected.path === entry.path ? 'active' : ''}
+                onClick={() => (entry.directory ? setDirectory(entry.path) : open(entry.path))}
               >
-                {e.directory ? <Folder size={14} /> : <FileText size={14} />}
-                <span>{e.name}</span>
-                {!e.directory && (
-                  <small>{e.size < 1024 ? `${e.size} B` : `${Math.round(e.size / 1024)} KB`}</small>
+                {entry.directory ? <Folder size={14} /> : <FileText size={14} />}
+                <span>{entry.name}</span>
+                {!entry.directory && (
+                  <small>
+                    {entry.size < 1024 ? `${entry.size} B` : `${Math.round(entry.size / 1024)} KB`}
+                  </small>
                 )}
               </button>
             ))}
           </div>
-          {file && (
-            <div className="file-editor">
-              <div className="editor-toolbar">
-                <span title={file}>
-                  {file.split(/[\\/]/).at(-1)}
-                  {content !== original && t('unsaved')}
-                </span>
-                {!preview ? (
-                  <button
-                    aria-label={t('saveFile')}
-                    disabled={saving || content === original}
-                    onClick={() => {
-                      setSaving(true);
-                      void request(`/projects/${project.id}/file`, 'PUT', {
-                        path: file,
-                        content,
-                        original,
-                      })
-                        .then(() => setOriginal(content))
-                        .catch(onError)
-                        .finally(() => setSaving(false));
-                    }}
-                  >
-                    <Check size={14} />
-                    {t('save')}
-                  </button>
-                ) : (
-                  <a
-                    href={preview}
-                    download={file.split(/[\\/]/).at(-1)}
-                    aria-label={t('download')}
-                  >
-                    <Download size={15} />
-                  </a>
-                )}
-              </div>
-              {preview ? (
-                /\.pdf$/i.test(file) ? (
-                  <Suspense fallback={<p className="padded muted">{t('loadingPdf')}</p>}>
-                    <PdfViewer url={preview} />
-                  </Suspense>
-                ) : (
-                  <img alt={file} src={preview} />
-                )
-              ) : (
-                <Suspense fallback={<p className="padded muted">{t('loadingEditor')}</p>}>
-                  <ResearchEditor
-                    path={`${project.id}/${file}`}
-                    value={content}
-                    onChange={setContent}
-                  />
-                </Suspense>
-              )}
-            </div>
-          )}
         </>
       )}
+      {selected.path && (
+        <FileDocument
+          key={selected.path}
+          projectId={id}
+          path={selected.path}
+          page={selected.page}
+          onPage={changePage}
+          onError={onError}
+          onDiscuss={(quote) => attachSource({ path: selected.path, page: selected.page, quote })}
+        />
+      )}
+    </section>
+  );
+}
+export default function FilePanel(props: Props) {
+  const { t } = useTranslation();
+  return props.project ? (
+    <ProjectFiles key={props.project.id} {...props} project={props.project} />
+  ) : (
+    <section className="file-panel">
+      <p className="muted padded">{t('fileEmpty')}</p>
     </section>
   );
 }

@@ -30,7 +30,11 @@ Work from a paper or an idea to analysis scripts, experiments and research outpu
 1. Open the app, choose **Open project**, and select an existing research folder.
 2. Open **Settings → Accounts & models**, choose a provider, then use its account sign-in or API-key option. For plan keys, choose the matching plan and region. Connect, select a model and test the saved configuration.
 3. Create a research session, select a model and describe your task. Press `⌘ / Ctrl + Enter` to send.
-4. Use **Files**, **Research**, **Jobs**, **Memory** and **Automations** to inspect outputs and manage ongoing work.
+4. Open **Materials & tools** for files, research, jobs and other project tools. Drag the divider to read beside your conversation; **Return to conversation** takes you back on a narrow window.
+
+PDF citations open at the cited page. Select text and choose **Ask Second Moon** to attach the excerpt, path and page to the current chat draft. You can inspect or remove the reference before sending. Alternatively, choose **Record as evidence**, add a title and description, and save to check the excerpt against the cited page. **Recent runs involving this file** shows recorded runs for that project path and links back to their chat, when available; a match does not mean the file is unchanged.
+
+Second Moon remembers your project, chat, last file and PDF page. Unsent chat drafts and unsaved text edits survive navigation within the window but are not written to navigation preferences. Save important edits before quitting.
 
 In **Research**, add entries with sources and links to earlier work, or add a revision while preserving the original. Open local source files, check whether their fingerprints have changed, and export entries, revisions and execution events. The Agent can save and search entries through research tools; new turns receive relevant entries and recent project progress. Records are isolated by project.
 
@@ -61,7 +65,7 @@ A plan's credential may still be called an API key even when usage is covered by
 
 ## Languages
 
-Choose from Simplified Chinese, Traditional Chinese, English, Japanese, Korean, French, German, Spanish, Brazilian Portuguese and Russian in the sidebar. Your choice is saved locally; the first launch follows your system or browser language preferences.
+Choose from Simplified Chinese, Traditional Chinese, English, Japanese, Korean, French, German, Spanish, Brazilian Portuguese and Russian in **Settings → General**. Your choice is saved locally; the first launch follows your system or browser language preferences.
 
 Interface labels, dates, service messages and tray menus update together without clearing your draft. New turns and newly scheduled tasks default to the selected language; you can request another response language in the task. Existing files, user content and past responses retain their original text.
 

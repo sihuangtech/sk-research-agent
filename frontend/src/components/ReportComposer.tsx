@@ -24,7 +24,7 @@ export default function ReportComposer() {
               kind: form.get('kind'),
               days: Number(form.get('days')),
             });
-            setSessionId(session.id);
+            setSessionId(session.id, projectId);
           });
         }}
       >

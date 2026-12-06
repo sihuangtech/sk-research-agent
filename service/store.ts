@@ -14,7 +14,7 @@ import type {
 } from '../shared/contracts.js';
 import { DomainError } from './errors.js';
 import type { Checkpoint } from '../shared/partner.js';
-import type { ExecutionEvent, ResearchEntry } from '../shared/research.js';
+import type { ArtifactRun, ExecutionEvent, ResearchEntry } from '../shared/research.js';
 
 // Business records only. Pi JSONL remains the sole source of conversation history.
 const records = sqliteTable('records', {
@@ -90,6 +90,33 @@ export class Store {
       args: [projectId],
     });
     return result.rows.map((r) => JSON.parse(String(r.data)));
+  }
+  async artifactRuns(projectId: string, path: string): Promise<ArtifactRun[]> {
+    // Match historical records, not current disk state. Return only the latest 12 exact matches.
+    const result = await this.client.execute({
+      sql: `SELECT e.data, (
+        SELECT json_extract(s.data,'$.arguments.command') FROM execution_events s
+        WHERE s.project_id=e.project_id AND json_extract(s.data,'$.callId')=json_extract(e.data,'$.callId')
+          AND json_extract(s.data,'$.phase')='started' ORDER BY s.rowid DESC LIMIT 1
+      ) AS command FROM execution_events e WHERE e.project_id=?
+      AND EXISTS (SELECT 1 FROM json_each(e.data,'$.files') f WHERE json_extract(f.value,'$.path')=?)
+      ORDER BY e.rowid DESC LIMIT 12`,
+      args: [projectId, path],
+    });
+    return result.rows.map((row) => {
+      const { id, tool, phase, createdAt, sessionId, exitCode }: ExecutionEvent = JSON.parse(
+        String(row.data),
+      );
+      return {
+        id,
+        tool,
+        phase,
+        createdAt,
+        sessionId,
+        exitCode,
+        command: typeof row.command === 'string' ? row.command : undefined,
+      };
+    });
   }
   close() {
     this.client.close();

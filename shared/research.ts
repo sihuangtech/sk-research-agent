@@ -61,3 +61,10 @@ export interface ResearchOverview {
   entries: ResearchEntry[];
   executions: ExecutionEvent[];
 }
+/** A recorded operation involving the path; not proof of authorship or unchanged content. */
+export type ArtifactRun = Pick<
+  ExecutionEvent,
+  'id' | 'tool' | 'phase' | 'createdAt' | 'sessionId' | 'exitCode'
+> & {
+  command?: string;
+};

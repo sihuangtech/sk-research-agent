@@ -5,6 +5,12 @@ import { id, type RouteContext } from './context.js';
 
 export function registerResearch({ app, store, changed }: RouteContext) {
   const notebook = new Notebook(store);
+  app.get('/api/projects/:id/artifact-runs', async (request) => {
+    const projectId = id(request.params);
+    await store.get('projects', projectId);
+    const { path } = z.object({ path: z.string().min(1).max(4096) }).parse(request.query);
+    return store.artifactRuns(projectId, path);
+  });
   app.get('/api/projects/:id/research', async (request) => {
     const projectId = id(request.params);
     await store.get('projects', projectId);

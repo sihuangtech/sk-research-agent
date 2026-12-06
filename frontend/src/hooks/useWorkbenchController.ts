@@ -14,6 +14,10 @@ import { request, watchChanges } from '../api';
 import { preferredConnection } from '../preferences';
 import { type PendingRefresh, queueRefresh, sessionNotice } from '../state/changes';
 import { useAlerts } from './useAlerts';
+import { useProjectDesk } from './useProjectDesk';
+import { useChatDraft } from './useChatDraft';
+import { lastProject } from '../state/deskNavigation';
+import { composeMessage } from '../state/chatDrafts';
 
 const empty: Overview = {
   projects: [],
@@ -27,9 +31,12 @@ export function useWorkbenchController() {
   const { t, i18n } = useTranslation();
 
   const [data, setData] = useState<Overview>(empty);
-  const [projectId, setProjectId] = useState('');
-  const [sessionId, setSessionId] = useState('');
-  const [snapshot, setSnapshotState] = useState<SessionSnapshot | null>(null);
+  const desk = useProjectDesk(data.sessions);
+  const { projectId, setProjectId, sessionId, setSessionId, selection } = desk;
+  const chatDraft = useChatDraft(projectId, sessionId);
+  const { text, sources } = chatDraft.draft;
+  const [loaded, setSnapshotState] = useState<SessionSnapshot | null>(null);
+  const snapshot = loaded?.conversation.id === sessionId ? loaded : null;
   // Base for partial snapshot requests; always the snapshot that is on screen.
   const shown = useRef<SessionSnapshot | null>(null);
   const setSnapshot = useCallback((value: SessionSnapshot | null) => {
@@ -37,13 +44,7 @@ export function useWorkbenchController() {
     setSnapshotState(value);
   }, []);
   const [providerId, setProviderId] = useState('');
-  const [text, setText] = useState('');
   const [mode, setMode] = useState<'steer' | 'followUp'>('steer');
-  const [panel, setPanel] = useState<
-    'files' | 'research' | 'jobs' | 'memory' | 'automations' | 'safeguards'
-  >('files');
-  const [requestedFile, setRequestedFile] = useState('');
-  useEffect(() => setRequestedFile(''), [projectId]);
   const [settings, setSettings] = useState(false);
   const [addingProject, setAddingProject] = useState(false);
   const [error, setError] = useState<unknown>('');
@@ -53,8 +54,6 @@ export function useWorkbenchController() {
   const [researchRevision, setResearchRevision] = useState(0);
   const [jobsRevision, setJobsRevision] = useState(0);
   const chatEnd = useRef<HTMLDivElement>(null);
-  const selection = useRef({ projectId, sessionId });
-  selection.current = { projectId, sessionId };
   const openSession = useCallback(() => selection.current.sessionId, []);
   const { alerts, pushAlerts, dismissAlert, describeAlert, settleApprovals } =
     useAlerts(openSession);
@@ -117,7 +116,10 @@ export function useWorkbenchController() {
     return () => controller.abort();
   }, [sync]);
   useEffect(() => {
-    if (!projectId && data.projects.length) setProjectId(data.projects[0].id);
+    if (!projectId && data.projects.length) {
+      const previous = lastProject();
+      setProjectId(data.projects.find((p) => p.id === previous)?.id || data.projects[0].id);
+    }
     if (!data.providers.some((p) => p.id === providerId))
       setProviderId(
         data.providers.find((p) => p.id === preferredConnection())?.id ||
@@ -170,7 +172,6 @@ export function useWorkbenchController() {
   async function addProject(path: string) {
     const p = await request<Project>('/projects', 'POST', { path });
     setProjectId(p.id);
-    setSessionId('');
     setAddingProject(false);
   }
   async function chooseProject() {
@@ -185,42 +186,44 @@ export function useWorkbenchController() {
     event.preventDefault();
     if (!text.trim() || sending || !projectId || !providerId) return;
     setSending(true);
-    const message = text;
+    const message = composeMessage(chatDraft.draft);
     await act(async () => {
       let target = sessionId;
       if (!target) {
         const s = await request<Conversation>('/sessions', 'POST', { projectId, providerId });
         target = s.id;
-        selection.current.sessionId = target;
-        setSessionId(target);
       }
       await request(`/sessions/${target}/messages`, 'POST', {
         text: message,
         mode: running ? mode : 'prompt',
       });
-      setText('');
+      // Do not clear an edited draft or pull someone back to a chat they have since left.
+      const cleared = chatDraft.clearSent();
+      if (
+        cleared &&
+        !sessionId &&
+        selection.current.projectId === projectId &&
+        selection.current.sessionId === sessionId
+      )
+        setSessionId(target);
     });
     setSending(false);
   }
 
   return {
     data,
-    projectId,
-    setProjectId,
-    sessionId,
-    setSessionId,
+    ...desk,
     snapshot,
     setSnapshot,
     providerId,
     setProviderId,
     text,
-    setText,
+    setText: chatDraft.setText,
+    attachSource: chatDraft.attachSource,
+    removeSource: chatDraft.removeSource,
+    sources,
     mode,
     setMode,
-    panel,
-    setPanel,
-    requestedFile,
-    setRequestedFile,
     settings,
     setSettings,
     addingProject,

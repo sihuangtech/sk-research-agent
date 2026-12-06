@@ -143,3 +143,32 @@
   max-width: 100%;
   object-fit: contain;
 }
+.artifact-history {
+  flex: 0 1 auto;
+  overflow: auto;
+  max-height: 30%;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+.artifact-history summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.artifact-history ul {
+  padding: 0;
+  list-style: none;
+}
+.artifact-history li {
+  display: grid;
+  gap: 4px;
+  margin: 9px 0;
+}
+.artifact-history code {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.artifact-history button {
+  justify-self: start;
+  color: var(--accent);
+}

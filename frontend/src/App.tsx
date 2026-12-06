@@ -3,11 +3,10 @@ import { listen } from '@tauri-apps/api/event';
 import { WindowBar, type Action } from './desktop/WindowBar';
 import { desktop, windows } from './desktop/platform';
 import { checkUpdates } from './desktop/UpdateNotice';
-import ConversationView from './components/ConversationView';
-import Inspector from './components/Inspector';
+import WorkbenchLayout from './components/WorkbenchLayout';
+import AlertCards from './components/AlertCards';
 import ProjectDialog from './components/ProjectDialog';
 import SettingsDialog from './components/settings/SettingsDialog';
-import Sidebar from './components/Sidebar';
 import { useWorkbench, WorkbenchProvider } from './state/WorkbenchContext';
 
 function Workbench() {
@@ -54,10 +53,9 @@ function Workbench() {
   return (
     <>
       {windows && <WindowBar action={action} />}
-      <div className="workbench">
-        <Sidebar />
-        <ConversationView />
-        <Inspector />
+      <div className="workbench studio-workbench">
+        <WorkbenchLayout />
+        {!settings && !addingProject && <AlertCards />}
         {settings && (
           <SettingsDialog
             key={about}

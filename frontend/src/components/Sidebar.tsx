@@ -54,10 +54,7 @@ export default function Sidebar() {
             key={p.id}
             title={p.path}
             className={projectId === p.id ? 'project active' : 'project'}
-            onClick={() => {
-              setProjectId(p.id);
-              setSessionId('');
-            }}
+            onClick={() => setProjectId(p.id)}
           >
             <FolderOpen size={16} />
             <span>{p.name}</span>

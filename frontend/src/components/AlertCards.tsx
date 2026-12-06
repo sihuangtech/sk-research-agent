@@ -19,7 +19,10 @@ export default function AlertCards() {
               onClick={() => {
                 setProjectId(alert.projectId);
                 if (alert.kind === 'memoryProposed') setPanel('memory');
-                else setSessionId(alert.sessionId!);
+                else {
+                  setSessionId(alert.sessionId!);
+                  window.dispatchEvent(new Event('second-moon-discuss-source'));
+                }
                 dismissAlert(alert.id);
               }}
             >

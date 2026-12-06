@@ -14,6 +14,8 @@ This log follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [S
 
 ## 0.12.0 - 2026-12-06
 
+- Read material beside a chat or give it the main pane. PDF citations jump to the cited page; selected passages can be attached to a draft and removed before sending.
+- Resume reading by project, keep unsent messages and unsaved file edits across navigation within the window, and inspect recorded runs involving the current file.
 - Localized desktop menus, an in-app About page, a single Windows title bar and native macOS window controls.
 - Light, dark and system appearance; check for compatible public installers and manually install from the release page.
 - Separate local previews from signed public builds; validate the feed URL and configure a multilingual Windows NSIS installer.

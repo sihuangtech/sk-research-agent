@@ -10,12 +10,8 @@ export default function JobsPanel() {
   const { t } = useTranslation();
   const { t: partner } = useTranslation('partner');
 
-  const { projectId, project, act, jobsRevision, setError, setRequestedFile, setPanel } =
+  const { projectId, project, act, jobsRevision, setError, openFile, setSessionId } =
     useWorkbench();
-  const openArtifact = (path: string) => {
-    setRequestedFile(path);
-    setPanel('files');
-  };
   const [jobs, setJobs] = useState<Job[]>([]);
   useEffect(() => setJobs([]), [projectId]);
   // Logs are loaded only while this panel is open, and again whenever this project's jobs change.
@@ -71,11 +67,14 @@ export default function JobsPanel() {
             <div className="job-artifacts">
               <small>{partner('artifacts')}</small>
               {j.artifacts!.map((path) => (
-                <button key={path} onClick={() => openArtifact(path)}>
+                <button key={path} onClick={() => openFile(path)}>
                   {path}
                 </button>
               ))}
             </div>
+          )}
+          {j.sessionId && (
+            <button onClick={() => setSessionId(j.sessionId!)}>{t('researchOpenSession')}</button>
           )}
           {j.status === 'running' && (
             <button onClick={() => void act(() => request(`/jobs/${j.id}/cancel`, 'POST'))}>

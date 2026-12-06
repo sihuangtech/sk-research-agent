@@ -1,8 +1,9 @@
-import { ArrowUp, Square } from 'lucide-react';
+import { ArrowUp, Quote, Square, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { request } from '../api';
 
 import { useWorkbench } from '../state/WorkbenchContext';
+import { sourceLabel } from '../state/chatDrafts';
 
 export default function Composer() {
   const { t } = useTranslation();
@@ -16,6 +17,8 @@ export default function Composer() {
     setProviderId,
     text,
     setText,
+    sources,
+    removeSource,
     mode,
     setMode,
     online,
@@ -28,6 +31,27 @@ export default function Composer() {
   return (
     <>
       <form className="composer" onSubmit={(e) => void send(e)}>
+        {sources.length > 0 && (
+          <ul className="composer-sources" aria-label={t('researchSources')}>
+            {sources.map((source, index) => (
+              <li key={JSON.stringify(source)}>
+                <Quote size={13} aria-hidden="true" />
+                <details>
+                  <summary>{sourceLabel(source)}</summary>
+                  <p>{source.quote || source.path}</p>
+                </details>
+                <button
+                  type="button"
+                  title={t('removeDraftSource', { source: sourceLabel(source) })}
+                  aria-label={t('removeDraftSource', { source: sourceLabel(source) })}
+                  onClick={() => removeSource(index)}
+                >
+                  <X size={14} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
         <textarea
           aria-label={t('task')}
           placeholder={project ? t('taskPlaceholder') : t('openProjectFirst')}

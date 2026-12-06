@@ -1,0 +1,82 @@
+.reader-sheet {
+  position: relative;
+  margin-inline: auto;
+  background: white;
+}
+.reader-sheet > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* PDF.js positions its text runs in page coordinates over the HiDPI canvas. */
+.reader-text {
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  overflow: clip;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-size-adjust: none;
+  -webkit-text-size-adjust: none;
+}
+.reader-text :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0 0;
+  -webkit-user-select: text;
+  user-select: text;
+  font-size: calc(var(--text-scale-factor) * var(--font-height, 0));
+  transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1))
+    scale(calc(1 / var(--min-font-size)));
+}
+.reader-text .markedContent {
+  display: contents;
+}
+.reader-text span::selection {
+  background: #598aca77;
+  color: transparent;
+}
+.reader-text[data-main-rotation="90"] {
+  transform: rotate(90deg) translateY(-100%);
+}
+.reader-text[data-main-rotation="180"] {
+  transform: rotate(180deg) translate(-100%, -100%);
+}
+.reader-text[data-main-rotation="270"] {
+  transform: rotate(270deg) translateX(-100%);
+}
+.pdf-toolbar .pdf-discuss {
+  color: var(--accent);
+  border: 1px solid var(--line);
+}
+.selection-evidence {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(520px, 92vw);
+  height: fit-content;
+  color: inherit;
+}
+.selection-evidence::backdrop {
+  background: #080b10aa;
+}
+.selection-evidence form {
+  display: grid;
+  gap: 12px;
+}
+.selection-evidence .evidence-origin,
+.evidence-receipt {
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.evidence-receipt {
+  margin: 4px 12px;
+  font-size: 12px;
+}

@@ -127,6 +127,46 @@
 .composer-space {
   flex: 1;
 }
+.composer-sources {
+  list-style: none;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 10px 12px 0;
+  max-height: 8rem;
+  overflow: auto;
+}
+.composer-sources li {
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  background: var(--paper, #1c2022);
+  border: 1px solid var(--line);
+  border-inline-start: 2px solid var(--accent);
+  border-radius: 4px;
+  padding: 3px 6px;
+  color: var(--accent);
+  font-size: 12px;
+}
+.composer-sources details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.composer-sources summary {
+  cursor: pointer;
+}
+.composer-sources p {
+  white-space: pre-wrap;
+  margin: 4px 0;
+  color: var(--ink, #d8dadf);
+}
+.composer-sources button {
+  padding: 2px;
+  flex-shrink: 0;
+}
 .send-button {
   background: var(--green, #c4d1b4) !important;
   color: var(--paper, #252d20);

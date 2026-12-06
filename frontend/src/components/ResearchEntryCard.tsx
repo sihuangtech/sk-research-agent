@@ -19,7 +19,7 @@ export default function ResearchEntryCard({
 }) {
   const { t } = useTranslation();
   const { t: partner } = useTranslation('partner');
-  const { setSessionId, setRequestedFile, setPanel, act } = useWorkbench();
+  const { setSessionId, openFile, attachSource, act } = useWorkbench();
   const [checked, setChecked] = useState<CheckedSource[]>([]);
   const [checking, setChecking] = useState(false);
   return (
@@ -45,10 +45,7 @@ export default function ResearchEntryCard({
           {source.path && (
             <button
               className="research-file-link"
-              onClick={() => {
-                setRequestedFile(source.path!);
-                setPanel('files');
-              }}
+              onClick={() => openFile(source.path!, source.page)}
             >
               {source.path}
               {source.page && ` · p. ${source.page}`}
@@ -60,6 +57,20 @@ export default function ResearchEntryCard({
             </a>
           )}
           {source.quote && <blockquote>{source.quote}</blockquote>}
+          {(source.path || source.url) && (
+            <button
+              className="research-file-link"
+              onClick={() =>
+                attachSource({
+                  path: (source.path || source.url)!,
+                  page: source.page,
+                  quote: source.quote,
+                })
+              }
+            >
+              {t('discussSource')}
+            </button>
+          )}
           {source.sha256 && (
             <details>
               <summary>SHA-256</summary>
