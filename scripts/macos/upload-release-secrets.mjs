@@ -13,7 +13,14 @@ if (process.platform !== 'darwin') throw new Error('请在存有证书的 Mac �
 const repo = process.argv[2] || 'sihuangtech/sk-research-agent';
 const run = (bin, args, options = {}) =>
   execFileSync(bin, args, { encoding: 'utf8', stdio: ['pipe', 'pipe', 'inherit'], ...options });
-run('gh', ['auth', 'status'], { stdio: 'ignore' });
+// 只检查当前账号：gh 登录多个账号时，其他账号的令牌失效也会让 `gh auth status` 失败。
+try {
+  run('gh', ['auth', 'status', '--active'], { stdio: 'ignore' });
+} catch {
+  throw new Error('GitHub CLI 当前账号未登录，请先运行 gh auth login。');
+}
+const admin = run('gh', ['api', `repos/${repo}`, '--jq', '.permissions.admin']).trim();
+if (admin !== 'true') throw new Error(`当前 GitHub 账号不是 ${repo} 的管理员，无法设置 Secrets。`);
 
 const io = createInterface({ input: process.stdin, output: process.stdout });
 const keyDir = join(homedir(), '.appstoreconnect/private_keys');
