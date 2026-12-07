@@ -1,0 +1,218 @@
+name: Release
+# Pushing a version tag (v0.13.0) builds every installer and publishes one GitHub Release.
+# macOS builds are signed and notarized with the repository secrets described in
+# docs/releasing.zh.md; Windows and Linux installers are not code-signed.
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to build, e.g. v0.13.0
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+      - name: Check the tag matches the app version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          [[ "$TAG" == "v$version" ]] || { echo "Tag $TAG does not match version $version"; exit 1; }
+      - name: Create the draft release from the changelog
+        run: |
+          version=${TAG#v}
+          awk -v v="## $version " 'index($0, v) == 1 {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          [[ -s notes.md ]] || { echo "CHANGELOG.md has no section for $version"; exit 1; }
+          cat .github/release-install.md >> notes.md
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            gh release create "$TAG" --draft --verify-tag --title "Second Moon $version" --notes-file notes.md
+          fi
+
+  macos:
+    needs: draft
+    strategy:
+      matrix:
+        include:
+          - runner: macos-26
+            arch: arm64
+          - runner: macos-26-intel
+            arch: x64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: rustup toolchain install stable --profile minimal --no-self-update
+      - name: Load signing certificates into a temporary keychain
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_INSTALLER_CERTIFICATE: ${{ secrets.APPLE_INSTALLER_CERTIFICATE }}
+          APPLE_INSTALLER_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_INSTALLER_CERTIFICATE_PASSWORD }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          # The Developer ID Installer certificate is optional: without it no PKG is built.
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_API_ISSUER APPLE_API_KEY \
+            APPLE_API_KEY_P8; do
+            [[ -n "${!name}" ]] || { echo "Missing repository secret $name"; exit 1; }
+          done
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          password=$(openssl rand -hex 24)
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          for cert in APPLE_CERTIFICATE APPLE_INSTALLER_CERTIFICATE; do
+            [[ -n "${!cert}" ]] || continue
+            secret="${cert}_PASSWORD"
+            echo "${!cert}" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+            security import "$RUNNER_TEMP/cert.p12" -k "$keychain" -P "${!secret}" \
+              -T /usr/bin/codesign -T /usr/bin/productbuild -T /usr/bin/productsign
+            rm -f "$RUNNER_TEMP/cert.p12"
+          done
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          security default-keychain -s "$keychain"
+          identity() { security find-identity -v "$keychain" | sed -n "s/.*\"\\($1[^\"]*\\)\".*/\\1/p" | head -1; }
+          app=$(identity 'Developer ID Application:')
+          installer=$(security find-certificate -a -c 'Developer ID Installer:' "$keychain" \
+            | sed -n 's/.*"labl"<blob>="\(.*\)"/\1/p' | head -1)
+          [[ -n "$app" ]] || { echo 'Developer ID Application certificate not found'; exit 1; }
+          key="$RUNNER_TEMP/AuthKey_$APPLE_API_KEY.p8"
+          printf '%s\n' "$APPLE_API_KEY_P8" > "$key"
+          xcrun notarytool store-credentials second-moon-release --key "$key" \
+            --key-id "$APPLE_API_KEY" --issuer "$APPLE_API_ISSUER" --keychain "$keychain"
+          {
+            echo "APPLE_SIGNING_IDENTITY=$app"
+            [[ -z "$installer" ]] || echo "APPLE_INSTALLER_IDENTITY=$installer"
+            echo "APPLE_NOTARY_PROFILE=second-moon-release"
+            echo "APPLE_API_KEY_PATH=$key"
+            echo "RELEASE_KEYCHAIN=$keychain"
+          } >> "$GITHUB_ENV"
+      - run: npm ci
+      - name: Build, sign and notarize the app and DMG (and the PKG when it can be signed)
+        env:
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+        run: |
+          npm run desktop:build
+          if [[ -n "${APPLE_INSTALLER_IDENTITY:-}" ]]; then npm run desktop:mac:pkg; fi
+      - name: Upload installers
+        run: |
+          set -euo pipefail
+          version=${TAG#v}
+          bundle=src-tauri/target/release/bundle
+          arch=$([[ "${{ matrix.arch }}" == arm64 ]] && echo aarch64 || echo x64)
+          mkdir -p out
+          cp "$bundle/dmg/Second Moon_${version}_${arch}.dmg" "out/SecondMoon_${version}_macos_${{ matrix.arch }}.dmg"
+          pkg="$bundle/pkg/Second Moon_${version}_${arch}.pkg"
+          [[ ! -f "$pkg" ]] || cp "$pkg" "out/SecondMoon_${version}_macos_${{ matrix.arch }}.pkg"
+          gh release upload "$TAG" out/* --clobber
+      - name: Remove the temporary keychain
+        if: always()
+        run: |
+          [[ -z "${RELEASE_KEYCHAIN:-}" ]] || security delete-keychain "$RELEASE_KEYCHAIN" || true
+          rm -f "${APPLE_API_KEY_PATH:-/nonexistent}"
+
+  windows:
+    needs: draft
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      # Not code-signed: Windows SmartScreen asks before the first run.
+      - run: npm run tauri -- build --bundles nsis
+      - name: Upload installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=${TAG#v}
+          mkdir -p out
+          cp "src-tauri/target/release/bundle/nsis/Second Moon_${version}_x64-setup.exe" \
+            "out/SecondMoon_${version}_windows_x64-setup.exe"
+          gh release upload "$TAG" out/* --clobber
+
+  linux:
+    needs: draft
+    strategy:
+      matrix:
+        # The oldest supported Ubuntu sets the oldest glibc the packages need, so they also install
+        # on Ubuntu 22.04+, Debian 12+ and other distributions of that age.
+        include:
+          - runner: ubuntu-22.04
+            arch: x64
+          - runner: ubuntu-22.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install native Tauri build prerequisites
+        run: |
+          set -euo pipefail
+          # https://v2.tauri.app/start/prerequisites/#linux
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            build-essential curl wget file libwebkit2gtk-4.1-dev libxdo-dev \
+            libssl-dev libayatana-appindicator3-dev librsvg2-dev xdg-utils
+          rustup toolchain install stable --profile minimal --no-self-update
+      - run: npm ci
+      - run: npm run tauri -- build --bundles deb,rpm,appimage,pacman
+      - name: Upload packages
+        run: |
+          set -euo pipefail
+          version=${TAG#v}
+          bundle=src-tauri/target/release/bundle
+          mkdir -p out
+          name() { echo "out/SecondMoon_${version}_linux_${{ matrix.arch }}$1"; }
+          cp "$bundle"/deb/*.deb "$(name .deb)"
+          cp "$bundle"/rpm/*.rpm "$(name .rpm)"
+          cp "$bundle"/appimage/*.AppImage "$(name .AppImage)"
+          for file in "$bundle"/pacman/*.pkg.tar.*; do cp "$file" "$(name ".pkg.${file##*.pkg.}")"; done
+          ls -l out
+          gh release upload "$TAG" out/* --clobber
+
+  publish:
+    needs: [macos, windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add checksums and publish the release
+        run: |
+          set -euo pipefail
+          mkdir assets && cd assets
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'SecondMoon_*'
+          sha256sum SecondMoon_* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release upload "$TAG" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest

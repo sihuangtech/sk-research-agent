@@ -14,10 +14,15 @@ import { constants } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 
-// 只创建本机测试用未签名安装器。公开分发还需要 Developer ID Installer 和独立公证，
-// 不能因为输入 .app 已签名，便把包含安装脚本的 .pkg 宣称为已签名/已公证。
+// 默认只创建本机测试用未签名安装器。设置 APPLE_INSTALLER_IDENTITY 时进入发布模式：用
+// Developer ID Installer 签名整个 .pkg 并单独公证、装订；不能因为 .app 已签名便宣称 .pkg 已签名。
 if (process.platform !== 'darwin' || process.argv.length !== 2)
-  throw new Error('macOS 本机测试专用，不接受签名、发布或目标覆盖参数。');
+  throw new Error('不接受目标覆盖参数；发布模式只通过环境变量开启。');
+const identity = process.env.APPLE_INSTALLER_IDENTITY;
+const notary = process.env.APPLE_NOTARY_PROFILE;
+if (identity && !identity.startsWith('Developer ID Installer:'))
+  throw new Error('发布安装器需要 Developer ID Installer 身份。');
+if (identity && !notary) throw new Error('发布安装器需要 APPLE_NOTARY_PROFILE 用于公证。');
 const root = resolve(import.meta.dirname, '..');
 const version = JSON.parse(await readFile(join(root, 'package.json'), 'utf8')).version;
 if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('不支持的 Installer 版本号。');
@@ -43,7 +48,7 @@ const source = join(root, 'scripts/macos');
 const pkg = join(
   bundle,
   'pkg',
-  `Second Moon_${version}_${arch === 'arm64' ? 'aarch64' : 'x64'}-local.pkg`,
+  `Second Moon_${version}_${arch === 'arm64' ? 'aarch64' : 'x64'}${identity ? '' : '-local'}.pkg`,
 );
 await mkdir(dirname(pkg), { recursive: true });
 const work = await mkdtemp(join(tmpdir(), 'second-moon-pkg-'));
@@ -99,7 +104,7 @@ try {
     dist,
     `<?xml version="1.0" encoding="UTF-8"?>
 <installer-gui-script minSpecVersion="2">
-  <title>Second Moon (Local Test)</title>
+  <title>Second Moon${identity ? '' : ' (Local Test)'}</title>
   <options customize="never" require-scripts="false" hostArchitectures="${arch}"/>
   <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
   <choices-outline><line choice="main"/></choices-outline>
@@ -109,7 +114,15 @@ try {
 </installer-gui-script>`,
   );
   const archive = join(work, 'local.pkg');
-  run('/usr/bin/productbuild', ['--distribution', dist, '--package-path', work, archive]);
+  const signing = identity ? ['--sign', identity, '--timestamp'] : [];
+  run('/usr/bin/productbuild', [
+    '--distribution',
+    dist,
+    '--package-path',
+    work,
+    ...signing,
+    archive,
+  ]);
   // 临时生成成功后才发布本机产物；不破坏之前的有效包，也不碰钥匙串或访问网络。
   const check = join(work, 'inspection');
   run('/usr/sbin/pkgutil', ['--expand', archive, check]);
@@ -124,7 +137,14 @@ try {
   } finally {
     await rm(output, { recursive: true, force: true });
   }
-  console.log('已生成本机测试安装器（未签名、未公证）：' + pkg);
+  if (identity) {
+    run('/usr/sbin/pkgutil', ['--check-signature', pkg]);
+    run('/usr/bin/xcrun', ['notarytool', 'submit', pkg, '--keychain-profile', notary, '--wait']);
+    run('/usr/bin/xcrun', ['stapler', 'staple', pkg]);
+    run('/usr/bin/xcrun', ['stapler', 'validate', pkg]);
+    run('/usr/sbin/spctl', ['--assess', '--type', 'install', pkg]);
+    console.log('已生成签名并公证的安装器：' + pkg);
+  } else console.log('已生成本机测试安装器（未签名、未公证）：' + pkg);
 } finally {
   await rm(work, { recursive: true, force: true });
 }
