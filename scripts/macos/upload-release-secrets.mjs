@@ -97,7 +97,7 @@ try {
     }
   };
   const labelOf = (kind, text) =>
-    new RegExp(`${kind}:[^/\\n,]+\\([A-Z\\d]{10}\\)`).exec(text)?.[0] || kind;
+    new RegExp(`${kind}:[^/\\n]+?\\([A-Z\\d]{10}\\)`).exec(text)?.[0] || kind;
   const pack = (kind) => {
     // 只用未过期、带私钥的证书；同类证书不止一张时不替维护者挑选。
     const matches = blocks.filter(
