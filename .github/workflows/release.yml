@@ -203,7 +203,7 @@ jobs:
       - run: npm ci
       # linuxdeploy's strip step fails on binaries built by current toolchains; skipping it
       # only leaves symbols in the AppImage.
-      - run: npm run tauri -- build --verbose --bundles deb,rpm,appimage,pacman
+      - run: npm run tauri -- build --verbose --bundles deb,rpm,appimage
         env:
           NO_STRIP: 'true'
       - name: Upload packages
@@ -216,7 +216,6 @@ jobs:
           cp "$bundle"/deb/*.deb "$(name .deb)"
           cp "$bundle"/rpm/*.rpm "$(name .rpm)"
           cp "$bundle"/appimage/*.AppImage "$(name .AppImage)"
-          for file in "$bundle"/pacman/*.pkg.tar.*; do cp "$file" "$(name ".pkg.${file##*.pkg.}")"; done
           ls -l out
           gh release upload "$TAG" out/* --clobber
 
