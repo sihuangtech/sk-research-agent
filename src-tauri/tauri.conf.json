@@ -29,6 +29,7 @@
     }
   },
   "bundle": {
+    "publisher": "SK Studio",
     "active": true,
     "targets": ["app", "dmg", "nsis", "deb", "rpm", "appimage", "pacman"],
     "externalBin": [

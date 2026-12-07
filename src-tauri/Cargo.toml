@@ -2,7 +2,6 @@
 name = "agentic-research"
 version = "0.13.0"
 description = "Second Moon, your local-first personal research agent"
-authors = ["SK Studio"]
 license = "GPL-3.0-only"
 repository = "https://github.com/sihuangtech/sk-research-agent"
 edition = "2021"
