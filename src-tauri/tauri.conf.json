@@ -43,7 +43,8 @@
       "icons/icon.ico"
     ],
     "macOS": {
-      "hardenedRuntime": true
+      "hardenedRuntime": true,
+      "entitlements": "entitlements.plist"
     },
     "linux": {
       "deb": {
