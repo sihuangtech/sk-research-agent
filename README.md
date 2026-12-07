@@ -8,7 +8,7 @@ Your personal research agent.
 
 Work from a paper or an idea to analysis scripts, experiments and research outputs in the same project. Second Moon reads and edits real files, runs local tools and saves results in your project folder, turning conversations into work you can inspect and reuse.
 
-[中文说明](README.zh.md) — [Get started](#get-started) — [Run from source](#run-from-source) — [Data and background work](#data-and-background-work)
+[中文说明](README.zh.md) — [Download](#download) — [Get started](#get-started) — [Run from source](#run-from-source) — [Data and background work](#data-and-background-work)
 
 ## What you can do
 
@@ -24,6 +24,23 @@ Work from a paper or an idea to analysis scripts, experiments and research outpu
 - **Safeguard data and restore**: mark raw data and other paths as protected so the agent can only read them; deleting, installing packages, uploading and admin commands wait for your approval; a checkpoint is saved before every turn that may change files, and restoring one can itself be undone.
 - **Write reports**: draft a weekly report or group meeting outline from recent research records, with every conclusion citing a record ID; citations of records that do not exist are rejected.
 - **Schedule ongoing research**: set up recurring tasks, such as finding new papers and updating literature notes. Every run creates a conversation so you can inspect its process and results.
+
+## Download
+
+Download the installer for your system from the **[latest release](https://github.com/sihuangtech/sk-research-agent/releases/latest)**:
+
+| System | File |
+| --- | --- |
+| macOS (Apple silicon) | `…_macos_arm64.dmg` |
+| macOS (Intel) | `…_macos_x64.dmg` |
+| Windows 10/11 | `…_windows_x64-setup.exe` |
+| Debian / Ubuntu | `….deb` (`x64` or `arm64`) |
+| Fedora / openSUSE | `….rpm` (`x64` or `arm64`) |
+| Other Linux | `….AppImage` (`x64` or `arm64`) |
+
+- **macOS**: open the DMG and drag Second Moon to Applications. The app is signed and notarized by Apple. The `.pkg` installer also installs the `secondmoon` terminal command.
+- **Windows**: the installer is not code-signed. If SmartScreen appears, choose *More info → Run anyway*. You can pick the installer language and folder.
+- **Linux**: install the package with your package manager, or make the AppImage executable and run it. Install `bubblewrap` to enable the command sandbox.
 
 ## Get started
 
