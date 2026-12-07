@@ -10,6 +10,11 @@ on:
       tag:
         description: Existing version tag to build, e.g. v0.13.0
         required: true
+      only:
+        description: Rebuild one platform and keep the installers already attached
+        type: choice
+        default: all
+        options: [all, macos, windows, linux]
 permissions:
   contents: write
 concurrency:
@@ -41,7 +46,9 @@ jobs:
 
   macos:
     needs: draft
+    if: contains(fromJSON('["", "all", "macos"]'), github.event.inputs.only || '')
     strategy:
+      fail-fast: false
       matrix:
         include:
           - runner: macos-26
@@ -134,6 +141,7 @@ jobs:
 
   windows:
     needs: draft
+    if: contains(fromJSON('["", "all", "windows"]'), github.event.inputs.only || '')
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
@@ -159,7 +167,9 @@ jobs:
 
   linux:
     needs: draft
+    if: contains(fromJSON('["", "all", "linux"]'), github.event.inputs.only || '')
     strategy:
+      fail-fast: false
       matrix:
         # The oldest supported Ubuntu sets the oldest glibc the packages need, so they also install
         # on Ubuntu 22.04+, Debian 12+ and other distributions of that age.
@@ -188,7 +198,11 @@ jobs:
             libssl-dev libayatana-appindicator3-dev librsvg2-dev xdg-utils
           rustup toolchain install stable --profile minimal --no-self-update
       - run: npm ci
-      - run: npm run tauri -- build --bundles deb,rpm,appimage,pacman
+      # linuxdeploy's strip step fails on binaries built by current toolchains; skipping it
+      # only leaves symbols in the AppImage.
+      - run: npm run tauri -- build --verbose --bundles deb,rpm,appimage,pacman
+        env:
+          NO_STRIP: 'true'
       - name: Upload packages
         run: |
           set -euo pipefail
@@ -205,6 +219,8 @@ jobs:
 
   publish:
     needs: [macos, windows, linux]
+    # Also after a one-platform rebuild, whose other platforms are skipped.
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - name: Add checksums and publish the release
@@ -212,6 +228,12 @@ jobs:
           set -euo pipefail
           mkdir assets && cd assets
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'SecondMoon_*'
+          v=${TAG#v}
+          for file in macos_arm64.dmg macos_x64.dmg windows_x64-setup.exe \
+            linux_x64.deb linux_x64.rpm linux_x64.AppImage \
+            linux_arm64.deb linux_arm64.rpm linux_arm64.AppImage; do
+            [[ -f "SecondMoon_${v}_$file" ]] || { echo "Missing SecondMoon_${v}_$file"; exit 1; }
+          done
           sha256sum SecondMoon_* > SHA256SUMS.txt
           cat SHA256SUMS.txt
           gh release upload "$TAG" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
