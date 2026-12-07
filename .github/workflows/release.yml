@@ -39,7 +39,8 @@ jobs:
           version=${TAG#v}
           awk -v v="## $version " 'index($0, v) == 1 {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
           [[ -s notes.md ]] || { echo "CHANGELOG.md has no section for $version"; exit 1; }
-          cat .github/release-install.md >> notes.md
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
+          sed -e "s|{{version}}|$version|g" -e "s|{{base}}|$base|g" .github/release-install.md >> notes.md
           if ! gh release view "$TAG" > /dev/null 2>&1; then
             gh release create "$TAG" --draft --verify-tag --title "Second Moon $version" --notes-file notes.md
           fi
