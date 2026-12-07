@@ -120,7 +120,10 @@ jobs:
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
           APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
         run: |
-          npm run desktop:build
+          # Spotlight indexing can hold the DMG's scratch image open, so hdiutil cannot detach it;
+          # that failure is intermittent on hosted runners, hence one retry.
+          sudo mdutil -a -i off > /dev/null || true
+          npm run desktop:build || { echo 'Retrying the macOS build once'; npm run desktop:build; }
           if [[ -n "${APPLE_INSTALLER_IDENTITY:-}" ]]; then npm run desktop:mac:pkg; fi
       - name: Upload installers
         run: |
