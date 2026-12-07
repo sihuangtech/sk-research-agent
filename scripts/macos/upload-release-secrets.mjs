@@ -40,7 +40,6 @@ const issuer = (
 ).trim();
 if (!/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(issuer))
   throw new Error('Issuer ID 应是 UUID 格式，例如 69a6de7f-xxxx-xxxx-xxxx-xxxxxxxxxxxx。');
-io.close();
 
 const work = mkdtempSync(join(tmpdir(), 'second-moon-secrets-'));
 try {
@@ -89,11 +88,31 @@ try {
       return '';
     }
   })();
+  const valid = (cert) => {
+    try {
+      run('/usr/bin/openssl', ['x509', '-noout', '-checkend', '0'], { input: cert });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const labelOf = (kind, text) =>
+    new RegExp(`${kind}:[^/\\n,]+\\([A-Z\\d]{10}\\)`).exec(text)?.[0] || kind;
   const pack = (kind) => {
-    const cert = blocks.find((b) => b.cert && b.text.includes(`${kind}:`));
+    // 只用未过期、带私钥的证书；同类证书不止一张时不替维护者挑选。
+    const matches = blocks.filter(
+      (b) => b.cert && b.text.includes(`${kind}:`) && blocks.some((k) => k.key && k.id === b.id),
+    );
+    const usable = matches.filter((b) => valid(b.cert));
+    if (usable.length > 1)
+      throw new Error(
+        `找到多张 ${kind} 证书，请在钥匙串中只保留要用的那张：\n` +
+          usable.map((b) => `  ${labelOf(kind, b.text)}`).join('\n'),
+      );
+    const cert = usable[0];
     const key = cert && blocks.find((b) => b.key && b.id === cert.id);
     if (!cert || !key) return null;
-    const label = new RegExp(`${kind}:[^/\\n,]+\\([A-Z\\d]{10}\\)`).exec(cert.text)?.[0] || kind;
+    const label = labelOf(kind, cert.text);
     writeFileSync(join(work, 'cert.pem'), `${cert.cert}\n${intermediate}`, { mode: 0o600 });
     writeFileSync(join(work, 'key.pem'), `${key.key}\n`, { mode: 0o600 });
     const password = randomBytes(24).toString('hex');
@@ -133,20 +152,24 @@ try {
       APPLE_INSTALLER_CERTIFICATE_PASSWORD: installer.password,
     }),
   };
-  for (const [name, value] of Object.entries(secrets)) {
-    run('gh', ['secret', 'set', name, '--repo', repo], {
-      input: value,
-      stdio: ['pipe', 'ignore', 'inherit'],
-    });
-    console.log(`已设置 ${name}`);
+  console.log(`\n将上传到 ${repo}：`);
+  console.log(`  应用签名证书：${app.label}`);
+  console.log(`  安装器证书：${installer ? installer.label : '无（只发布 DMG）'}`);
+  console.log(`  公证密钥：${keyId}（Issuer ${issuer}）`);
+  const answer = await io.question('请确认以上都是公司账号下的证书和密钥。输入 y 上传：');
+  io.close();
+  // 取消时不能直接退出进程：下面的 finally 必须删除临时目录里导出的证书和私钥。
+  if (answer.trim().toLowerCase() !== 'y') console.log('已取消，没有上传任何内容。');
+  else {
+    for (const [name, value] of Object.entries(secrets)) {
+      run('gh', ['secret', 'set', name, '--repo', repo], {
+        input: value,
+        stdio: ['pipe', 'ignore', 'inherit'],
+      });
+      console.log(`已设置 ${name}`);
+    }
+    console.log(`\n全部 Secret 已存入 ${repo}。`);
   }
-  console.log(`\n应用签名：${app.label}`);
-  console.log(
-    installer
-      ? `安装器签名：${installer.label}`
-      : '没有 Developer ID Installer 证书：发布时只产出 DMG，不产出 PKG。',
-  );
-  console.log(`公证密钥：${keyId}。全部 Secret 已存入 ${repo}。`);
 } finally {
   rmSync(work, { recursive: true, force: true });
 }
