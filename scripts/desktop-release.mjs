@@ -58,6 +58,15 @@ if (mac) {
     join(app, 'Contents/Resources/runtime'),
   );
   run('codesign', ['--verify', '--deep', '--strict', app]);
+  // V8 cannot start under the hardened runtime without the JIT entitlement. Hosted runners turn
+  // off System Integrity Protection, so the smoke test above passes there either way.
+  const entitlements = execFileSync(
+    'codesign',
+    ['-d', '--entitlements', '-', '--xml', join(app, 'Contents/MacOS/research-node')],
+    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+  );
+  if (!entitlements.includes('com.apple.security.cs.allow-jit'))
+    throw new Error('The bundled Node runtime is signed without com.apple.security.cs.allow-jit.');
   run('xcrun', ['stapler', 'validate', app]);
   run('spctl', ['--assess', '--type', 'execute', app]);
   const arch = { arm64: 'aarch64', x64: 'x64' }[process.arch];
