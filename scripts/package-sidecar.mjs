@@ -61,6 +61,12 @@ try {
 } finally {
   await rm(isolated, { recursive: true, force: true });
 }
+// A notarized release needs every native npm module signed; local test builds stay unsigned.
+const identity = process.env.APPLE_SIGNING_IDENTITY;
+if (process.platform === 'darwin' && identity?.startsWith('Developer ID Application:')) {
+  const { signRuntime } = await import('./macos/sign-runtime.mjs');
+  signRuntime(runtime, identity);
+}
 const binaries = join(root, 'src-tauri', 'binaries');
 await mkdir(binaries, { recursive: true });
 const nodePath = join(
