@@ -69,6 +69,11 @@
 }
 .markdown a {
   text-decoration: underline;
+  cursor: pointer;
+}
+/* A link that would go nowhere safe keeps its text but is not clickable. */
+.markdown .inert-link {
+  text-decoration: underline dotted;
 }
 .message.tool {
   margin-top: 4px;

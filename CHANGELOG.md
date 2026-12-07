@@ -12,6 +12,19 @@ This log follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [S
 - This pre-1.0 policy is a project convention; SemVer permits an unstable public API during initial development. At `1.0.0`, the public contract will be declared stable: incompatible changes increment MAJOR, compatible features MINOR, and fixes PATCH.
 - Changelog entries record versioned change batches; GitHub Release publication is a separate action requiring approval. Published versions and tags must never be silently reassigned.
 
+## 0.13.0 - 2026-12-07
+
+- Run agent shell commands in the operating system's sandbox: Seatbelt on macOS, bubblewrap on Linux. Commands can change only the project, temporary folders and tool caches; protected paths stay read-only even for commands the approval rules miss. An approved command runs once outside the sandbox, and the approval card says so. The sandbox can be turned off in Safeguards. Windows has no command sandbox. DEB and RPM packages recommend bubblewrap.
+- Protected paths now hold for the agent's file tools however a path is spelled: absolute, with `..`, through a symbolic link or in different letter case. Writing outside the project asks first.
+- Approval rules catch quoted or escaped commands, inline interpreter code that deletes or writes files, commands whose content cannot be checked in advance (`eval`, scripts fed from downloads) and, without the sandbox, changes to files outside the project.
+- Links in answers and research records no longer navigate the app window. Web pages open in the system browser, project files open in the reader at the linked PDF page, and other links do nothing. The desktop shell also refuses navigation away from the app.
+- Each checkpoint lists the paths the project's `.gitignore` left out. A checkpoint is not restored while a conversation or background command runs in the project.
+- The local database records its schema version and upgrades through ordered migrations; a database written by a newer version is not opened.
+- Unexpected service errors return a generic, localized message instead of internal details; missing or inaccessible files get their own message. One automation that cannot start no longer holds up the others.
+- The `secondmoon` CLI speaks all ten app languages (set `SECOND_MOON_LANGUAGE`) and takes over a profile lock left by a crashed run.
+- macOS uses an overlay title bar with native window controls in the workbench header. Settings open as a full page with a way back to the workspace.
+- Update i18next 27, react-i18next 18, Monaco 0.58 and the Tauri JavaScript API and plugins to match the native plugins. CI runs Rust tests and Clippy.
+
 ## 0.12.0 - 2026-12-06
 
 - Read material beside a chat or give it the main pane. PDF citations jump to the cited page; selected passages can be attached to a draft and removed before sending.

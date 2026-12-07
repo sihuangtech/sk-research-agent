@@ -13,9 +13,9 @@
   "checkpointNow": "Salvar agora",
   "checkpointManual": "Salvo manualmente",
   "checkpointMeta": "{{date}} — {{files}} arquivos — {{skipped}} ignorados",
-  "checkpointSkippedHelp": "Arquivos acima de 20 MB e caminhos protegidos não são salvos nem restaurados.",
+  "checkpointSkippedHelp": "Arquivos acima de 20 MB, caminhos protegidos e caminhos excluídos pelo .gitignore do projeto não são salvos nem restaurados.",
   "restore": "Restaurar",
-  "restoreConfirm": "Os arquivos do projeto voltarão ao estado de “{{label}}” e os criados depois serão removidos. Caminhos protegidos e arquivos grandes não são afetados. O estado atual é salvo antes, então dá para desfazer. Restaurar?",
+  "restoreConfirm": "Os arquivos do projeto voltarão ao estado de “{{label}}” e os criados depois serão removidos. Caminhos protegidos, arquivos grandes e caminhos ignorados não são afetados. O estado atual é salvo antes, então dá para desfazer. Restaurar?",
   "checkpointsUnavailable": "Os pontos de restauração exigem o Git.",
   "checkpointsEmpty": "Ainda não há pontos de restauração.",
   "approvalTitle": "Precisa da sua aprovação",
@@ -49,5 +49,14 @@
   "alert.approvalNeeded": "Precisa da sua aprovação: {{subject}}",
   "alert.memoryProposed": "Gostaria de lembrar: {{subject}}",
   "openSession": "Abrir",
-  "dismiss": "Fechar"
+  "dismiss": "Fechar",
+  "approval.outside": "Altera arquivos fora do projeto",
+  "approval.opaque": "Executa código que não pode ser verificado antes",
+  "approvalUnconfined": "Se você aprovar, este comando roda uma vez fora da sandbox.",
+  "sandboxTitle": "Sandbox de comandos",
+  "sandboxHelp": "Os comandos que o Second Moon executa só podem alterar o projeto, pastas temporárias e caches de ferramentas. Caminhos protegidos continuam somente leitura, mesmo em comandos que as regras não detectam. Em uso: {{mode}}.",
+  "sandboxToggle": "Executar comandos na sandbox",
+  "sandboxOffHelp": "A sandbox está desligada: os comandos só são verificados por regras, e um comando que escape delas pode alterar caminhos protegidos ou arquivos fora do projeto.",
+  "sandboxUnavailableHelp": "Não há sandbox de comandos disponível neste computador (macOS Seatbelt ou Linux bubblewrap), então os comandos só são verificados por regras.",
+  "checkpointIgnored": "{{total}} caminhos excluídos pelas regras de ignorar do projeto não foram salvos: {{paths}}"
 }

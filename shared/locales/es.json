@@ -37,7 +37,7 @@
   "researchExecutionLabel": "Consultar ejecuciones reales",
   "researchExecutionDescription": "Leer eventos de herramientas y comandos observados por la aplicación. La finalización no valida una conclusión.",
   "trayShow": "Abrir Second Moon",
-  "trayQuit": "Salir y detener los trabajos locales",
+  "trayQuit": "Salir de Second Moon",
   "trayTooltip": "Second Moon — En segundo plano",
   "windowTitle": "Second Moon",
   "toolCall": "Llamada a herramienta",
@@ -100,7 +100,11 @@
   "reportCitationsMissing": "Ningún registro coincide con estas citas: {{ids}}. Usa los ID de registros reales o elimina las conclusiones sin respaldo.",
   "reportCitationsRequired": "El informe no cita ningún registro. Indica el respaldo de cada conclusión como [#primeros 8 caracteres del ID].",
   "reportNoRecords": "Aún no hay registros de investigación en este periodo, así que no se puede redactar un informe.",
-  "checkpointBusy": "Aún hay una sesión en curso en este proyecto. Espera a que termine o detenla antes de restaurar.",
+  "checkpointBusy": "Todavía hay una sesión o ejecución en segundo plano en curso en este proyecto. Espera a que termine o detenla antes de restaurar.",
   "checkpointUnavailable": "No se pudo crear el punto de restauración: requiere Git, como máximo 20 000 archivos y como máximo 1 GB fuera de las rutas protegidas.",
-  "protectedPathInvalid": "Indica un archivo o carpeta existente dentro del proyecto (no la raíz)."
+  "protectedPathInvalid": "Indica un archivo o carpeta existente dentro del proyecto (no la raíz).",
+  "sandboxUnavailable": "No hay un entorno aislado de comandos disponible en este dispositivo.",
+  "internalError": "Se produjo un error interno en Second Moon. Inténtalo de nuevo; si sigue ocurriendo, reinicia la aplicación.",
+  "fileUnavailable": "No se puede acceder a este archivo o carpeta. Comprueba que existe y que tienes permiso para abrirlo.",
+  "storeTooNew": "Estos datos se guardaron con una versión más reciente de Second Moon. Actualiza la aplicación antes de abrirlos."
 }

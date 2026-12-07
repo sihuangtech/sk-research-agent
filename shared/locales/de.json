@@ -37,7 +37,7 @@
   "researchExecutionLabel": "Tatsächliche Ausführungen prüfen",
   "researchExecutionDescription": "Von der App beobachtete Werkzeug- und Befehlsereignisse lesen. Ein Abschluss bestätigt keine Schlussfolgerung.",
   "trayShow": "Second Moon öffnen",
-  "trayQuit": "Beenden und lokale Aufträge stoppen",
+  "trayQuit": "Second Moon beenden",
   "trayTooltip": "Second Moon — Läuft im Hintergrund",
   "windowTitle": "Second Moon",
   "toolCall": "Werkzeugaufruf",
@@ -100,7 +100,11 @@
   "reportCitationsMissing": "Zu diesen Zitaten gibt es keinen Forschungseintrag: {{ids}}. Verwende IDs echter Einträge oder entferne unbelegte Schlussfolgerungen.",
   "reportCitationsRequired": "Der Bericht zitiert keinen Forschungseintrag. Belege jede Schlussfolgerung mit [#erste 8 Zeichen der Eintrags-ID].",
   "reportNoRecords": "In diesem Zeitraum gibt es noch keine Forschungseinträge, daher kann kein Bericht erstellt werden.",
-  "checkpointBusy": "In diesem Projekt läuft noch eine Sitzung. Warte, bis sie fertig ist, oder stoppe sie vor dem Wiederherstellen.",
+  "checkpointBusy": "In diesem Projekt läuft noch eine Sitzung oder ein Hintergrundlauf. Warten Sie, bis er beendet ist, oder stoppen Sie ihn vor dem Wiederherstellen.",
   "checkpointUnavailable": "Kein Wiederherstellungspunkt möglich: Benötigt werden Git, höchstens 20.000 Projektdateien und höchstens 1 GB außerhalb geschützter Pfade.",
-  "protectedPathInvalid": "Gib eine vorhandene Datei oder einen Ordner im Projekt an (nicht das Projektstammverzeichnis)."
+  "protectedPathInvalid": "Gib eine vorhandene Datei oder einen Ordner im Projekt an (nicht das Projektstammverzeichnis).",
+  "sandboxUnavailable": "Auf diesem Gerät ist keine Befehls-Sandbox verfügbar.",
+  "internalError": "In Second Moon ist ein interner Fehler aufgetreten. Versuchen Sie es erneut; wenn er bestehen bleibt, starten Sie die App neu.",
+  "fileUnavailable": "Auf diese Datei oder diesen Ordner kann nicht zugegriffen werden. Prüfen Sie, ob sie existiert und Sie die Berechtigung haben.",
+  "storeTooNew": "Diese Daten wurden von einer neueren Version von Second Moon gespeichert. Aktualisieren Sie die App, bevor Sie sie öffnen."
 }

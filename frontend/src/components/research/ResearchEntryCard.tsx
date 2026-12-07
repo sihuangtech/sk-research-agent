@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ResearchEntry, ResearchSource } from '../../../../shared/research';
-import { request } from '../../api';
+import { openExternal, request } from '../../api';
 import { formatDate } from '../../i18n';
 import { useWorkbench } from '../../state/WorkbenchContext';
 
@@ -19,7 +19,7 @@ export default function ResearchEntryCard({
 }) {
   const { t } = useTranslation();
   const { t: partner } = useTranslation('partner');
-  const { setSessionId, openFile, attachSource, act } = useWorkbench();
+  const { setSessionId, openFile, attachSource, act, setError } = useWorkbench();
   const [checked, setChecked] = useState<CheckedSource[]>([]);
   const [checking, setChecking] = useState(false);
   return (
@@ -52,7 +52,14 @@ export default function ResearchEntryCard({
             </button>
           )}
           {source.url && (
-            <a href={source.url} target="_blank" rel="noreferrer">
+            <a
+              href={source.url}
+              rel="noreferrer"
+              onClick={(event) => {
+                event.preventDefault();
+                void openExternal(source.url!).catch(setError);
+              }}
+            >
               {source.url}
             </a>
           )}

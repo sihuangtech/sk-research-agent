@@ -11,6 +11,7 @@ import { KeychainSecrets, type SecretStore } from './providers.js';
 import { registerAutomations } from './routes/automations.js';
 import { registerFiles } from './routes/files.js';
 import { registerJobs } from './routes/jobs.js';
+import { registerLinks } from './routes/links.js';
 import { registerMemories } from './routes/memories.js';
 import { registerOverview } from './routes/overview.js';
 import { registerPartner } from './routes/partner.js';
@@ -22,6 +23,7 @@ import { createScheduler } from './scheduler.js';
 import { Store } from './store.js';
 import { recoverExecutionEvents } from './research/recovery.js';
 import { DesktopReveal, type RevealAdapter } from './desktop/reveal.js';
+import { SandboxPreference } from './sandbox/index.js';
 import { z } from 'zod';
 export async function createServer(options: {
   dataDir: string;
@@ -40,7 +42,16 @@ export async function createServer(options: {
   const { changed } = feed;
   const jobs = new Jobs(store, changed);
   const desktopReveal = new DesktopReveal(store, options.revealItem);
-  const agent = new ResearchAgent(store, jobs, secrets, options.dataDir, changed, desktopReveal);
+  const sandboxes = new SandboxPreference(store);
+  const agent = new ResearchAgent(
+    store,
+    jobs,
+    secrets,
+    options.dataDir,
+    changed,
+    desktopReveal,
+    sandboxes,
+  );
   await jobs.recover();
   await agent.recover();
   await recoverExecutionEvents(store);
@@ -50,6 +61,14 @@ export async function createServer(options: {
   app.put('/api/desktop/file-manager', async (request) => {
     const { enabled } = z.object({ enabled: z.boolean() }).strict().parse(request.body);
     return desktopReveal.set(enabled);
+  });
+  // Command confinement is a device setting; turning it off takes effect from the next turn.
+  app.get('/api/sandbox', () => sandboxes.state());
+  app.put('/api/sandbox', async (request) => {
+    const { enabled } = z.object({ enabled: z.boolean() }).strict().parse(request.body);
+    const state = await sandboxes.set(enabled);
+    changed();
+    return state;
   });
   registerEvents(app, events);
   const context = { app, store, jobs, agent, secrets, changed };
@@ -63,6 +82,7 @@ export async function createServer(options: {
   registerAutomations(context);
   registerResearch(context);
   registerPartner(context);
+  registerLinks(context);
   followJobs(store, jobs, agent, changed);
   const scheduler = createScheduler(store, agent, options.scheduler !== false);
   app.addHook('preClose', async () => {

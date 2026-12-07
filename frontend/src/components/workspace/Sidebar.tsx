@@ -21,11 +21,8 @@ export default function Sidebar() {
   return (
     <aside className="sidebar">
       <div className="brand">
-        <img className="brand-mark" src="/brand/app-icon.png?v=2" alt="" aria-hidden="true" />
-        <div>
-          <strong>{t('brand')}</strong>
-          <small>{t('agent')}</small>
-        </div>
+        <strong>{t('brand')}</strong>
+        <small>{t('agent')}</small>
       </div>
       <button
         className="new-session"

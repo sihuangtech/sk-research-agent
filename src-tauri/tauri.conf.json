@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Second Moon",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "identifier": "cn.skstudio.researchagent.desktop",
   "build": {
     "frontendDist": "../frontend/dist",
@@ -14,6 +14,7 @@
       {
         "title": "Second Moon",
         "hiddenTitle": true,
+        "titleBarStyle": "Overlay",
         "width": 1440,
         "height": 900,
         "minWidth": 1024,
@@ -45,8 +46,14 @@
       "hardenedRuntime": true
     },
     "linux": {
-      "deb": { "files": { "/usr/bin/secondmoon": "../scripts/linux/secondmoon" } },
-      "rpm": { "files": { "/usr/bin/secondmoon": "../scripts/linux/secondmoon" } },
+      "deb": {
+        "recommends": ["bubblewrap"],
+        "files": { "/usr/bin/secondmoon": "../scripts/linux/secondmoon" }
+      },
+      "rpm": {
+        "recommends": ["bubblewrap"],
+        "files": { "/usr/bin/secondmoon": "../scripts/linux/secondmoon" }
+      },
       "pacman": { "files": { "/usr/bin/secondmoon": "../scripts/linux/secondmoon" } }
     },
     "windows": {

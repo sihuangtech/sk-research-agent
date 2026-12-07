@@ -88,14 +88,6 @@
   background: var(--panel);
 }
 @media (max-width: 740px) {
-  .settings-dialog {
-    width: calc(100vw - 18px);
-    height: calc(100vh - 24px);
-  }
-  .settings-dialog[open] {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(0, 1fr);
-  }
   .settings-nav {
     padding: 15px;
     border-right: 0;
@@ -117,10 +109,6 @@
   }
   .settings-content {
     padding: 24px 18px;
-  }
-  .settings-close {
-    right: 10px;
-    top: 17px;
   }
   .provider-grid {
     grid-template-columns: 1fr;

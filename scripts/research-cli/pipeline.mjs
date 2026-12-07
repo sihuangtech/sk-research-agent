@@ -1,12 +1,14 @@
 import stages from '../../shared/research-workflow.json' with { type: 'json' };
 import { audit, auditMarkdown } from './evidence.mjs';
+import { t } from './messages.mjs';
 import { runStage } from './workflow.mjs';
+
 const order = Object.keys(stages);
 
 export function stageRange(from = 'direction', through = 'final') {
   const a = order.indexOf(from);
   const b = order.indexOf(through);
-  if (a < 0 || b < a) throw new Error('无效的 --from / --through 阶段区间。');
+  if (a < 0 || b < a) throw new Error(t('invalidRange'));
   return order.slice(a, b + 1);
 }
 
@@ -34,12 +36,9 @@ export async function pipeline(call, id, v) {
   const snapshot = await call(`/sessions/${id}`);
   const done = completedStages(snapshot);
   if (v.resume && snapshot.messages.length && done.size === 0 && !v.from)
-    throw new Error(
-      '没有从当前会话历史识别到已完成的阶段。请核对 status 后明确 --from，避免重复调用。',
-    );
-  if (!v.resume && !v.from && done.size)
-    throw new Error('此对话已有完成的阶段；请用 --resume 继续或明确 --from 重做。');
-  if (!v.task?.trim()) throw new Error('请用 --task 明确研究主题、允许的实验和资源边界。');
+    throw new Error(t('nothingToResume'));
+  if (!v.resume && !v.from && done.size) throw new Error(t('alreadyStarted'));
+  if (!v.task?.trim()) throw new Error(t('pipelineTaskRequired'));
   for (const stage of range) {
     if (v.resume && done.has(stage)) continue;
     if (stage === 'final') await checkFinal(call, id);
@@ -54,8 +53,5 @@ export async function checkFinal(call, id) {
   const resolved = evidence.records.some((e) =>
     e.sources.some((s) => s.role === 'source' && s.state === 'unchanged'),
   );
-  if (!resolved)
-    throw new Error(
-      '终稿阶段已暂停：没有可回查且未变化的本地来源。请用 evidence 登记材料；仍可导出已有草稿。',
-    );
+  if (!resolved) throw new Error(t('finalBlocked'));
 }

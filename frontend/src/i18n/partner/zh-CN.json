@@ -13,9 +13,9 @@
   "checkpointNow": "立即保存",
   "checkpointManual": "手动保存",
   "checkpointMeta": "{{date}} — {{files}} 个文件 — 跳过 {{skipped}} 个",
-  "checkpointSkippedHelp": "超过 20 MB 的文件和受保护路径不会被保存，也不会被恢复。",
+  "checkpointSkippedHelp": "超过 20 MB 的文件、受保护路径和项目 .gitignore 排除的路径不会被保存，也不会被恢复。",
   "restore": "恢复到这里",
-  "restoreConfirm": "项目文件将回到“{{label}}”时的状态，之后新建的文件会被删除；受保护路径和大文件不受影响。恢复前会自动保存当前状态，可以撤销。确定恢复？",
+  "restoreConfirm": "项目文件将回到“{{label}}”时的状态，之后新建的文件会被删除；受保护路径、大文件和被忽略的路径不受影响。恢复前会自动保存当前状态，可以撤销。确定恢复？",
   "checkpointsUnavailable": "需要安装 Git 才能使用检查点。",
   "checkpointsEmpty": "还没有检查点。",
   "approvalTitle": "需要你确认",
@@ -49,5 +49,14 @@
   "alert.approvalNeeded": "需要你确认：{{subject}}",
   "alert.memoryProposed": "想记住一件关于你的事：{{subject}}",
   "openSession": "查看",
-  "dismiss": "关闭"
+  "dismiss": "关闭",
+  "approval.outside": "会改动项目以外的文件",
+  "approval.opaque": "要运行的内容无法事先检查",
+  "approvalUnconfined": "批准后，这条命令会在沙箱之外运行一次。",
+  "sandboxTitle": "命令沙箱",
+  "sandboxHelp": "第二月亮运行的命令只能改动项目、临时文件夹和工具缓存；受保护路径始终只读，规则没识别出的命令也一样。当前使用 {{mode}}。",
+  "sandboxToggle": "在沙箱中运行命令",
+  "sandboxOffHelp": "沙箱已关闭：命令只经过规则检查，规则没识别出的命令可能改动受保护路径或项目以外的文件。",
+  "sandboxUnavailableHelp": "这台电脑上没有可用的命令沙箱（macOS Seatbelt 或 Linux bubblewrap），命令只经过规则检查。",
+  "checkpointIgnored": "项目忽略规则排除的 {{total}} 个路径未保存：{{paths}}"
 }

@@ -1,31 +1,46 @@
 /* 桌面偏好中心：导航、上下文标题、滚动正文互相独立。保留应用自带宋体与西文字体。 */
-.settings-dialog.settings-center {
-  width: min(1000px, calc(100vw - 48px));
-  height: min(710px, calc(100dvh - 60px));
+.settings-center {
+  --settings-top: 44px;
+  display: grid;
+  grid-template: var(--settings-top) minmax(0, 1fr) / clamp(184px, 15.6vw, 226px) minmax(0, 1fr);
+  height: 100dvh;
   background: var(--paper);
-  border-radius: 12px;
+  overflow: hidden;
 }
-.settings-center.settings-dialog[open] {
-  grid-template-columns: 222px minmax(0, 1fr);
+.settings-return {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  padding-inline: 12px 4px;
+  border-right: 1px solid var(--line);
+  background: var(--rail);
 }
-.settings-center::backdrop {
-  background: var(--backdrop);
-  backdrop-filter: blur(3px);
+.settings-return-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  min-width: 0;
+  text-align: start;
+  line-height: 1.1;
+  font-size: 12px;
+}
+.settings-return-button svg {
+  flex: none;
+}
+.settings-return-button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .settings-center .settings-nav {
+  grid-area: 2 / 1;
   padding: 20px 12px 14px;
   background: var(--rail);
   overflow-y: auto;
 }
 .settings-signature {
-  display: flex;
   padding: 0 8px;
-  align-items: center;
-  gap: 12px;
-}
-.settings-signature img {
-  width: 35px;
-  height: 35px;
 }
 .settings-signature h2 {
   display: block;
@@ -79,13 +94,8 @@
 .compact-page-picker {
   display: none;
 }
-.settings-main {
-  display: grid;
-  grid-template-rows: 48px minmax(0, 1fr);
-  min-height: 0;
-  min-width: 0;
-}
 .settings-toolbar {
+  grid-area: 1 / 2;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -99,16 +109,19 @@
   color: var(--ink);
   font-weight: 400;
 }
-.settings-center .settings-close {
-  position: static;
-  margin-left: auto;
-  min-width: 32px;
-  height: 32px;
-  align-items: center;
-  justify-content: center;
-}
 .settings-center .settings-content {
+  grid-area: 2 / 2;
   padding: 26px clamp(20px, 4vw, 44px) 30px;
+}
+[data-frame="mac-overlay"] .settings-center {
+  --settings-top: var(--mac-toolbar-height);
+}
+[data-frame="mac-overlay"] .settings-return {
+  padding-inline-start: var(--mac-native-buttons-width);
+  padding-block-end: var(--mac-toolbar-bottom);
+}
+[data-frame="mac-overlay"] .settings-toolbar {
+  padding-block-end: calc(var(--mac-toolbar-bottom) - 1px);
 }
 .settings-center .settings-heading {
   margin-bottom: 20px;

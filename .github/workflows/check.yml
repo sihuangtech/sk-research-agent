@@ -16,6 +16,32 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install native Tauri build prerequisites
+        run: |
+          set -euo pipefail
+          # https://v2.tauri.app/start/prerequisites/#linux
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            build-essential curl wget file libwebkit2gtk-4.1-dev libxdo-dev \
+            libssl-dev libayatana-appindicator3-dev librsvg2-dev
+          rustup toolchain install stable --profile minimal --component clippy --no-self-update
+      - run: npm ci
+      # The desktop shell embeds the built frontend; the sidecar binary only has to exist here.
+      - run: npm --workspace frontend run build
+      - name: Placeholder sidecar for compile-only checks
+        run: |
+          mkdir -p src-tauri/binaries
+          touch "src-tauri/binaries/research-node-$(rustc -vV | sed -n 's/^host: //p')"
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --locked
+      - run: cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D warnings
   windows-installer:
     if: github.event_name == 'workflow_dispatch'
     runs-on: windows-latest

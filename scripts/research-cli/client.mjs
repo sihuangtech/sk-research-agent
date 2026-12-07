@@ -1,7 +1,8 @@
 import { randomBytes } from 'node:crypto';
-import { lstat, mkdir, open, readFile, readdir, unlink, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, open, readdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { locale, t } from './messages.mjs';
 
 export function loopback(value) {
   const url = new URL(value);
@@ -15,34 +16,56 @@ export function loopback(value) {
     url.search ||
     url.hash
   )
-    throw new Error('只接受带明确端口的本机回环地址，例如 http://127.0.0.1:4019。');
+    throw new Error(t('loopbackOnly'));
   return url.origin;
 }
 
-export const locale = process.env.SECOND_MOON_LANGUAGE || 'zh-CN';
+export { locale };
+
 const statusError = (status, body) => {
   // 只报告公开错误码；绝不打印 HTTP 头、环境或可能包含输入密钥的整段错误响应。
   const code =
     typeof body?.code === 'string' && /^[a-zA-Z0-9_.-]+$/.test(body.code)
       ? body.code
       : 'requestFailed';
-  return new Error(`请求失败：${status} ${code}`);
+  return new Error(t('requestFailed', { status, code }));
 };
+
+/** True when the lock was left by a CLI process that no longer exists. */
+async function staleLock(lock) {
+  const [text, info] = await Promise.all([readFile(lock, 'utf8'), lstat(lock)]).catch(() => []);
+  if (text === undefined) return false;
+  const pid = Number(text.trim());
+  // A lock without a PID is only stale once its writer had ample time to record one.
+  if (!Number.isInteger(pid) || pid <= 0) return Date.now() - info.mtimeMs > 30000;
+  if (pid === process.pid) return false;
+  try {
+    process.kill(pid, 0);
+    return false;
+  } catch (error) {
+    return error.code === 'ESRCH';
+  }
+}
 
 export async function lockProfile(dir) {
   await mkdir(dir, { mode: 0o700, recursive: true });
   const s = await lstat(dir);
   if (!s.isDirectory() || (process.getuid && (s.uid !== process.getuid() || s.mode & 0o077)))
-    throw new Error('CLI 资料目录必须为当前用户独占的目录（Unix 权限 0700），不能是符号链接。');
+    throw new Error(t('profileNotPrivate'));
   const lock = join(dir, '.active');
   // 启动服务会恢复中断任务。先互斥，避免第二个 CLI 误将正在执行的轮次认作崩溃遗留。
   let fd;
-  try {
-    fd = await open(lock, 'wx', 0o600);
-  } catch (e) {
-    if (e.code === 'EEXIST')
-      throw new Error(`此 CLI 配置已被占用；若上次崩溃，请先确认进程已退出再移除 ${lock}。`);
-    throw e;
+  for (let attempt = 0; !fd; attempt++) {
+    try {
+      fd = await open(lock, 'wx', 0o600);
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      if (attempt === 0 && (await staleLock(lock))) {
+        await unlink(lock).catch(() => {});
+        continue;
+      }
+      throw new Error(t('profileBusy', { lock }));
+    }
   }
   const release = async () => {
     await fd.close();
@@ -53,11 +76,10 @@ export async function lockProfile(dir) {
     const entries = await readdir(dir);
     const marker = '.second-moon-cli-profile';
     if (!entries.includes(marker)) {
-      if (entries.some((n) => n !== '.active'))
-        throw new Error('不会把未知非空目录作为 CLI 配置（尤其不能使用桌面版的数据库目录）。');
+      if (entries.some((n) => n !== '.active')) throw new Error(t('profileNotEmpty'));
       await writeFile(join(dir, marker), 'v1\n', { flag: 'wx', mode: 0o600 });
     } else if ((await readFile(join(dir, marker), 'utf8')) !== 'v1\n')
-      throw new Error('CLI 资料目录格式无法识别。');
+      throw new Error(t('profileUnknown'));
     return release;
   } catch (error) {
     await release();
@@ -72,7 +94,7 @@ export async function client() {
   delete process.env.VITE_AGENTIC_TOKEN;
   if (address) {
     const origin = loopback(address);
-    if (!token || token.length < 24) throw new Error('外部本机服务需要明确设置 AGENTIC_TOKEN。');
+    if (!token || token.length < 24) throw new Error(t('tokenRequired'));
     const call = async (path, method = 'GET', body) => {
       const result = await fetch(`${origin}/api${path}`, {
         method,
@@ -98,10 +120,7 @@ export async function client() {
   const release = await lockProfile(directory);
   try {
     const { createServer } = await import('../../dist/service/server.js').catch((e) => {
-      if (e.code === 'ERR_MODULE_NOT_FOUND')
-        throw new Error(
-          'CLI 运行时尚未构建或依赖不全。请在第二月亮仓库运行 npm ci 和 npm run build。',
-        );
+      if (e.code === 'ERR_MODULE_NOT_FOUND') throw new Error(t('runtimeMissing'));
       throw e;
     });
     const secret = randomBytes(32).toString('hex');

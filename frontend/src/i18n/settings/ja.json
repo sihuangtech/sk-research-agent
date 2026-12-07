@@ -48,6 +48,7 @@
   "poeHint": "Poe の API キーで Poe アカウントのポイントを使用します。モデル提供元との契約とは別です。",
   "subscription": "サブスクリプション",
   "title": "設定",
+  "backToWorkbench": "作業画面に戻る",
   "workspaceSettings": "研究ワークスペース",
   "general": "一般",
   "connections": "アカウントとモデル",

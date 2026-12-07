@@ -48,6 +48,7 @@
   "poeHint": "A chave de API Poe consome pontos da conta Poe, não a assinatura do provedor do modelo.",
   "subscription": "Assinatura",
   "title": "Configurações",
+  "backToWorkbench": "Voltar ao espaço",
   "workspaceSettings": "Espaço de pesquisa",
   "general": "Geral",
   "connections": "Contas e modelos",

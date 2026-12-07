@@ -6,39 +6,23 @@ import type { Changed } from '../changes.js';
 import { message } from '../errors.js';
 import { insidePath } from '../research/workspace.js';
 import { workflowFileAllowed } from './workflow-guard.js';
+import { fileVerdict } from './protected-files.js';
+import { type CommandContext, classifyCommand } from './command-rules.js';
 
 const shellTools = new Set(['bash', 'powershell', 'research_job']);
 const fileTools = new Set(['write', 'edit']);
-// Ordered by precedence. These are heuristics for commands that are hard to undo or
-// leave the machine; the protected-path rule below is the hard guarantee for file tools.
-const rules: [ApprovalReason, RegExp][] = [
-  ['privilege', /\b(sudo|doas)\b|\|\s*(ba|z|k)?sh\b|\bsu\s+-?\w/i],
-  [
-    'destructive',
-    /\b(rm|rmdir|unlink|shred|mkfs\S*|dd)\s|\btruncate\s+-s|\bfind\b[^|;&]*\s-delete\b|\bgit\s+(reset\s+--hard|clean\s+-\w*f|checkout\s+--\s|restore\s|branch\s+-D|push\b[^|;&]*(--force|-f\b))|\bchmod\s+-R|\bchown\b|\bRemove-Item\b|\b(del|rd)\s+\//i,
-  ],
-  [
-    'network',
-    /\b(scp|rsync|sftp|ftp)\s|\bcurl\b[^|;&]*(\s-T\s|--upload-file|\s-F\s|--data|\s-d\s|-X\s*(POST|PUT|PATCH))|\bwget\b[^|;&]*--post|\bgit\s+push\b|\bgh\s+(release|gist|repo\s+create)|\b(Invoke-WebRequest|Invoke-RestMethod)\b[^|;&]*-Method\s+(Post|Put)/i,
-  ],
-  [
-    'environment',
-    /\b(pip3?|uv\s+pip|conda|mamba|micromamba|npm|pnpm|yarn|brew|apt(-get)?|dnf|yum|gem|cargo|R\s+-e\s+["']?install\.packages)\s+(install|add|remove|uninstall|update|upgrade|i)\b|install\.packages\(|\bInstall-(Package|Module)\b/i,
-  ],
-];
-const mutating = /(^|[^<])>|\b(mv|cp|tee|touch|rm|chmod|truncate)\b|\bsed\s+-i/;
-
 /** Why an action needs the researcher, or `blocked` for edits inside protected paths. */
-export function classify(tool: string, args: unknown, protectedPaths: string[] = []) {
+export function classify(
+  tool: string,
+  args: unknown,
+  protectedPaths: string[] = [],
+  context: CommandContext = {},
+) {
   const input = (args || {}) as { path?: unknown; command?: unknown };
   if (fileTools.has(tool) && typeof input.path === 'string')
     return protectedPaths.some((p) => insidePath(input.path as string, p)) ? 'blocked' : null;
   if (!shellTools.has(tool) || typeof input.command !== 'string') return null;
-  const command = input.command;
-  const touchesProtected = protectedPaths.some((p) => command.includes(p.replace(/^\.\//, '')));
-  if (rules[0][1].test(command)) return 'privilege';
-  if (touchesProtected && mutating.test(command)) return 'protected';
-  return rules.slice(1).find(([, pattern]) => pattern.test(command))?.[0] || null;
+  return classifyCommand(input.command, protectedPaths, context);
 }
 
 /** Pending approvals. Each waits until the researcher decides, the turn stops, or the app exits. */
@@ -94,6 +78,21 @@ export interface GuardOptions {
   locale: Locale;
   /** Runs after an action is allowed, before it executes. */
   allowed?: (toolCallId: string, tool: string) => Promise<void>;
+  /** The project folder. File paths are resolved against it the way the file tools resolve them. */
+  projectRoot?: string;
+  /** True when this turn's commands run in the sandbox. */
+  confined?: boolean;
+  /** Lets an approved command run outside the sandbox once. */
+  release?: (command: string) => void;
+}
+/** Protected or outside the project, judged on where the path really lands. */
+async function fileCheck(root: string, path: string, protectedPaths: string[]) {
+  try {
+    return await fileVerdict(root, path, protectedPaths);
+  } catch {
+    // A path that cannot be resolved is shown to the researcher rather than written blindly.
+    return 'outside' as const;
+  }
 }
 export function createGuard(options: GuardOptions) {
   return async (
@@ -101,9 +100,15 @@ export function createGuard(options: GuardOptions) {
     signal?: AbortSignal,
   ): Promise<BeforeToolCallResult | undefined> => {
     const tool = context.toolCall.name;
-    const verdict =
-      classify(tool, context.args, options.protectedPaths) ||
+    const input = (context.args || {}) as { command?: unknown; path?: unknown };
+    let verdict: ApprovalReason | 'blocked' | null =
+      classify(tool, context.args, options.protectedPaths, {
+        root: options.projectRoot,
+        confined: options.confined,
+      }) ||
       (options.workflowRoot && shellTools.has(tool) ? 'workflowCommand' : null);
+    if (fileTools.has(tool) && options.projectRoot && typeof input.path === 'string' && !verdict)
+      verdict = await fileCheck(options.projectRoot, input.path, options.protectedPaths);
     const deny = (code: 'guardProtected' | 'guardDenied' | 'guardUnattended') => ({
       block: true,
       reason: message(code, options.locale),
@@ -116,18 +121,24 @@ export function createGuard(options: GuardOptions) {
       return deny('guardDenied');
     if (verdict) {
       if (options.unattended) return deny('guardUnattended');
-      const input = context.args as { command?: string; path?: string };
+      const command = typeof input.command === 'string' ? input.command : undefined;
+      // Approving a risky command lets it leave the sandbox: installing software or writing outside
+      // the project is usually the very reason it needed approval. Routine experiment steps of the
+      // CLI workflow stay confined.
+      const unconfined = Boolean(options.confined && command && verdict !== 'workflowCommand');
       const approved = await options.approvals.request(
         {
           sessionId: options.sessionId,
           projectId: options.projectId,
           tool,
-          action: String(input.command ?? input.path ?? ''),
+          action: String(command ?? input.path ?? ''),
           reason: verdict,
+          ...(unconfined ? { unconfined } : {}),
         },
         signal,
       );
       if (!approved) return deny('guardDenied');
+      if (unconfined && command) options.release?.(command);
     }
     await options.allowed?.(context.toolCall.id, tool);
     return undefined;

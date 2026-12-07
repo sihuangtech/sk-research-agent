@@ -13,6 +13,8 @@ export type ApprovalReason =
   | 'network'
   | 'protected'
   | 'privilege'
+  | 'outside'
+  | 'opaque'
   | 'desktopReveal';
 export interface Approval {
   id: string;
@@ -22,7 +24,14 @@ export interface Approval {
   /** The command or path, shown verbatim so the researcher sees exactly what would run. */
   action: string;
   reason: ApprovalReason;
+  /** True when approving lets this command run outside the command sandbox. */
+  unconfined?: boolean;
   createdAt: number;
+}
+/** Command confinement on this device. `mode` is null where the system offers none (Windows). */
+export interface SandboxState {
+  mode: 'seatbelt' | 'bwrap' | null;
+  enabled: boolean;
 }
 export type AlertKind =
   | 'turnFinished'
@@ -49,5 +58,8 @@ export interface Checkpoint {
   files: number;
   /** Files left out because they were too large or protected. */
   skipped: number;
+  /** Paths the project's ignore rules leave out (a sample), and how many there are in all. */
+  ignored?: string[];
+  ignoredCount?: number;
 }
 export type ReportKind = 'weekly' | 'groupMeeting';

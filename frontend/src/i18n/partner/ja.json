@@ -13,9 +13,9 @@
   "checkpointNow": "今すぐ保存",
   "checkpointManual": "手動保存",
   "checkpointMeta": "{{date}} — {{files}} ファイル — {{skipped}} 件除外",
-  "checkpointSkippedHelp": "20 MB を超えるファイルと保護されたパスは保存も復元もされません。",
+  "checkpointSkippedHelp": "20 MB を超えるファイル、保護されたパス、プロジェクトの .gitignore で除外されたパスは保存も復元もされません。",
   "restore": "ここに復元",
-  "restoreConfirm": "プロジェクトのファイルを「{{label}}」の時点に戻し、その後に作成されたファイルは削除されます。保護されたパスと大きなファイルは影響を受けません。現在の状態を先に保存するので元に戻せます。復元しますか？",
+  "restoreConfirm": "プロジェクトのファイルを「{{label}}」の時点に戻し、その後に作成されたファイルは削除されます。保護されたパス、大きなファイル、除外されたパスは影響を受けません。現在の状態を先に保存するので元に戻せます。復元しますか？",
   "checkpointsUnavailable": "チェックポイントには Git のインストールが必要です。",
   "checkpointsEmpty": "チェックポイントはまだありません。",
   "approvalTitle": "確認が必要です",
@@ -49,5 +49,14 @@
   "alert.approvalNeeded": "確認が必要です：{{subject}}",
   "alert.memoryProposed": "あなたについて覚えておきたいこと：{{subject}}",
   "openSession": "開く",
-  "dismiss": "閉じる"
+  "dismiss": "閉じる",
+  "approval.outside": "プロジェクト外のファイルを変更します",
+  "approval.opaque": "事前に確認できないコードを実行します",
+  "approvalUnconfined": "承認すると、このコマンドはサンドボックスの外で一度だけ実行されます。",
+  "sandboxTitle": "コマンドサンドボックス",
+  "sandboxHelp": "Second Moonが実行するコマンドは、プロジェクト・一時フォルダー・ツールのキャッシュだけを変更できます。ルールが見逃したコマンドでも、保護されたパスは読み取り専用のままです。使用中：{{mode}}。",
+  "sandboxToggle": "コマンドをサンドボックスで実行",
+  "sandboxOffHelp": "サンドボックスはオフです。コマンドはルールでのみ確認され、ルールが見逃したコマンドは保護されたパスやプロジェクト外のファイルを変更する可能性があります。",
+  "sandboxUnavailableHelp": "このコンピューターでは利用できるコマンドサンドボックス（macOS Seatbelt または Linux bubblewrap）がないため、コマンドはルールでのみ確認されます。",
+  "checkpointIgnored": "プロジェクトの除外ルールにより {{total}} 件のパスは保存されていません：{{paths}}"
 }

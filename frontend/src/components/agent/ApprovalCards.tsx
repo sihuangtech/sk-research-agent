@@ -20,6 +20,7 @@ export default function ApprovalCards() {
           <code>
             {approval.tool}: {approval.action}
           </code>
+          {approval.unconfined && <p className="approval-note">{t('approvalUnconfined')}</p>}
           <div className="record-actions">
             <button
               className="primary"

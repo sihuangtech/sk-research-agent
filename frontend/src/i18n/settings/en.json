@@ -48,6 +48,7 @@
   "poeHint": "Use a Poe API key to spend points on your Poe account, not a subscription with the underlying model provider.",
   "subscription": "Subscription",
   "title": "Settings",
+  "backToWorkbench": "Back to workspace",
   "workspaceSettings": "Research workspace",
   "general": "General",
   "connections": "Accounts & models",

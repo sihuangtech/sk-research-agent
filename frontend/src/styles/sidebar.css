@@ -13,18 +13,7 @@
   min-height: 0;
 }
 .brand {
-  display: flex;
-  gap: 10px;
-  align-items: center;
   padding: 0 9px 28px;
-}
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 33px;
-  height: 33px;
-  border-radius: 9px;
-  object-fit: contain;
 }
 .brand strong {
   display: block;
@@ -126,12 +115,6 @@
   padding: 5px;
   background: transparent;
   font-size: 11px;
-}
-.brand > div {
-  min-width: 0;
-}
-.brand-mark {
-  flex-shrink: 0;
 }
 :root:not(:lang(zh)) .brand strong {
   font-size: 14px;

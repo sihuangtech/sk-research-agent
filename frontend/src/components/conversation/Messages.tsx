@@ -12,6 +12,9 @@ import { serviceMessage } from '../../i18n';
 import { useDeskPreference } from '../../hooks/useDeskPreference';
 import { useWorkbench } from '../../state/WorkbenchContext';
 import ApprovalCards from '../agent/ApprovalCards';
+import MarkdownLink from './MarkdownLink';
+
+const markdownComponents = { a: MarkdownLink };
 
 const same = (a: ChatMessage, b: ChatMessage) =>
   a.text === b.text && a.role === b.role && a.isError === b.isError && a.toolName === b.toolName;
@@ -44,7 +47,11 @@ const MessageItem = memo(
               <span>{message.role === 'user' ? t('researcher') : t('agent')}</span>
             </div>
             <div className="markdown">
-              <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm, remarkMath]}
+                rehypePlugins={[rehypeKatex]}
+                components={markdownComponents}
+              >
                 {message.text}
               </ReactMarkdown>
             </div>

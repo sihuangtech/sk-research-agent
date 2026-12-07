@@ -33,3 +33,40 @@ test('scheduler advances before execution, records a result session, and does no
     await model.close();
   }
 });
+
+test('an automation that cannot start does not hold up the others', async () => {
+  const f = await fixture();
+  const model = await modelFixture();
+  try {
+    const p = await f.call('/providers', 'POST', provider(model.baseUrl));
+    const make = (name: string) =>
+      f.call('/automations', 'POST', {
+        projectId: f.project.id,
+        providerId: p.id,
+        name,
+        prompt: 'Check project.',
+        intervalMinutes: 60,
+      });
+    const broken = await make('broken');
+    const healthy = await make('healthy');
+    const due = Date.now() - 1;
+    await f.server.store.put('automations', { ...broken, projectId: 'gone', nextRunAt: due });
+    await f.server.store.put('automations', {
+      ...healthy,
+      lastSessionId: 'deleted-session',
+      nextRunAt: due,
+    });
+    await f.server.tick();
+    const failed = await f.server.store.get('automations', broken.id);
+    assert.ok(failed.nextRunAt > Date.now() && !failed.lastSessionId);
+    const ran = await f.server.store.get('automations', healthy.id);
+    assert.notEqual(ran.lastSessionId, 'deleted-session');
+    await waitFor(
+      () => f.server.store.get('sessions', ran.lastSessionId!),
+      (s) => s.status !== 'running',
+    );
+  } finally {
+    await f.close();
+    await model.close();
+  }
+});

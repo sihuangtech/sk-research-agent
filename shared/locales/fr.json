@@ -37,7 +37,7 @@
   "researchExecutionLabel": "Consulter les exécutions",
   "researchExecutionDescription": "Lire les événements d’outils et de commandes observés par l’application. Une exécution terminée ne valide pas une conclusion.",
   "trayShow": "Ouvrir Second Moon",
-  "trayQuit": "Quitter et arrêter les tâches locales",
+  "trayQuit": "Quitter Second Moon",
   "trayTooltip": "Second Moon — En arrière-plan",
   "windowTitle": "Second Moon",
   "toolCall": "Appel d’outil",
@@ -100,7 +100,11 @@
   "reportCitationsMissing": "Aucun enregistrement ne correspond à ces citations : {{ids}}. Utilisez les ID d’enregistrements réels ou supprimez les conclusions sans appui.",
   "reportCitationsRequired": "Le compte rendu ne cite aucun enregistrement. Indiquez l’appui de chaque conclusion sous la forme [#8 premiers caractères de l’ID].",
   "reportNoRecords": "Aucun enregistrement de recherche sur cette période ; impossible de rédiger un compte rendu.",
-  "checkpointBusy": "Une session de ce projet est encore en cours. Attendez sa fin ou arrêtez-la avant de restaurer.",
+  "checkpointBusy": "Une session ou une exécution en arrière-plan est encore en cours dans ce projet. Attendez qu’elle se termine ou arrêtez-la avant de restaurer.",
   "checkpointUnavailable": "Impossible de créer un point de restauration : il faut Git, au plus 20 000 fichiers et au plus 1 Go hors chemins protégés.",
-  "protectedPathInvalid": "Indiquez un fichier ou dossier existant dans le projet (pas sa racine)."
+  "protectedPathInvalid": "Indiquez un fichier ou dossier existant dans le projet (pas sa racine).",
+  "sandboxUnavailable": "Aucun bac à sable de commandes n’est disponible sur cet appareil.",
+  "internalError": "Une erreur interne s’est produite dans Second Moon. Réessayez ; si cela persiste, redémarrez l’application.",
+  "fileUnavailable": "Impossible d’accéder à ce fichier ou dossier. Vérifiez qu’il existe et que vous avez l’autorisation de l’ouvrir.",
+  "storeTooNew": "Ces données ont été enregistrées par une version plus récente de Second Moon. Mettez l’application à jour avant de les ouvrir."
 }

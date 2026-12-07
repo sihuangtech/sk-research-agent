@@ -13,9 +13,9 @@
   "checkpointNow": "Save now",
   "checkpointManual": "Saved manually",
   "checkpointMeta": "{{date}} — {{files}} files — {{skipped}} skipped",
-  "checkpointSkippedHelp": "Files over 20 MB and protected paths are neither saved nor restored.",
+  "checkpointSkippedHelp": "Files over 20 MB, protected paths and paths the project’s .gitignore excludes are neither saved nor restored.",
   "restore": "Restore",
-  "restoreConfirm": "Project files will go back to how they were at “{{label}}”, and files created since will be removed. Protected paths and large files are not affected. The current state is saved first, so this can be undone. Restore?",
+  "restoreConfirm": "Project files will return to their state at “{{label}}” and files created since will be removed. Protected paths, large files and ignored paths are not touched. The current state is saved first, so this can be undone. Restore?",
   "checkpointsUnavailable": "Checkpoints need Git to be installed.",
   "checkpointsEmpty": "No checkpoints yet.",
   "approvalTitle": "Needs your approval",
@@ -49,5 +49,14 @@
   "alert.approvalNeeded": "Needs your approval: {{subject}}",
   "alert.memoryProposed": "Would like to remember: {{subject}}",
   "openSession": "Open",
-  "dismiss": "Dismiss"
+  "dismiss": "Dismiss",
+  "approval.outside": "Changes files outside the project",
+  "approval.opaque": "Runs code that cannot be checked in advance",
+  "approvalUnconfined": "If you approve, this command runs once outside the sandbox.",
+  "sandboxTitle": "Command sandbox",
+  "sandboxHelp": "Commands Second Moon runs can change only the project, temporary folders and tool caches. Protected paths stay read-only, even for commands the rules miss. Using {{mode}}.",
+  "sandboxToggle": "Run commands in the sandbox",
+  "sandboxOffHelp": "The sandbox is off: commands are only checked by rules, and a command the rules miss could change protected paths or files outside the project.",
+  "sandboxUnavailableHelp": "No command sandbox is available on this computer (macOS Seatbelt or Linux bubblewrap), so commands are only checked by rules.",
+  "checkpointIgnored": "{{total}} paths excluded by the project’s ignore rules were not saved: {{paths}}"
 }

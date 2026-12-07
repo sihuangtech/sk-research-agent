@@ -48,6 +48,7 @@
   "poeHint": "Ключ API Poe расходует баллы аккаунта Poe, а не подписку у поставщика модели.",
   "subscription": "Подписка",
   "title": "Настройки",
+  "backToWorkbench": "В рабочую область",
   "workspaceSettings": "Исследовательская среда",
   "general": "Общие",
   "connections": "Аккаунты и модели",

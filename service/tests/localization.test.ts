@@ -23,7 +23,12 @@ test('Every registered language has complete UI, service and response resources'
         'utf8',
       ),
     );
+    const cli = (code: string) =>
+      readFile(new URL(`../../shared/locales/cli/${code}.json`, import.meta.url), 'utf8').then(
+        JSON.parse,
+      );
     for (const [left, right] of [
+      [await cli('en'), await cli(locale)],
       [en, ui],
       [serviceEn, serviceCatalogs[locale]],
       [settingsCatalogs.en, settingsCatalogs[locale]],

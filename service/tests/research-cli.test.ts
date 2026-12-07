@@ -170,6 +170,13 @@ test('CLI does not attach to remote hosts, overwrite manuscripts, adopt an exist
     const unlock = await lockProfile(root);
     await assert.rejects(lockProfile(root), /占用/);
     await unlock();
+    // A lock left by a CLI that crashed is taken over; one held by a live process is not.
+    const { stdout: gone } = await exec(process.execPath, ['-e', 'console.log(process.pid)']);
+    await writeFile(join(root, '.active'), gone.trim());
+    await (await lockProfile(root))();
+    await writeFile(join(root, '.active'), String(process.ppid));
+    await assert.rejects(lockProfile(root), /占用/);
+    await rm(join(root, '.active'));
     await writeFile(join(outside, 'data'), 'preserve');
     await assert.rejects(lockProfile(outside), /非空目录/);
     await symlink(outside, join(root, 'link'), 'dir');

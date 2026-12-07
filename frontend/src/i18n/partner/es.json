@@ -13,9 +13,9 @@
   "checkpointNow": "Guardar ahora",
   "checkpointManual": "Guardado manualmente",
   "checkpointMeta": "{{date}} — {{files}} archivos — {{skipped}} omitidos",
-  "checkpointSkippedHelp": "Los archivos de más de 20 MB y las rutas protegidas no se guardan ni se restauran.",
+  "checkpointSkippedHelp": "Los archivos de más de 20 MB, las rutas protegidas y las rutas que excluye el .gitignore del proyecto no se guardan ni se restauran.",
   "restore": "Restaurar",
-  "restoreConfirm": "Los archivos del proyecto volverán a como estaban en «{{label}}» y se eliminarán los creados después. Las rutas protegidas y los archivos grandes no se tocan. Antes se guarda el estado actual, así que se puede deshacer. ¿Restaurar?",
+  "restoreConfirm": "Los archivos del proyecto volverán a como estaban en «{{label}}» y se eliminarán los creados después. Las rutas protegidas, los archivos grandes y las rutas ignoradas no se tocan. Antes se guarda el estado actual, así que se puede deshacer. ¿Restaurar?",
   "checkpointsUnavailable": "Los puntos de restauración requieren Git.",
   "checkpointsEmpty": "Aún no hay puntos de restauración.",
   "approvalTitle": "Necesita tu aprobación",
@@ -49,5 +49,14 @@
   "alert.approvalNeeded": "Necesita tu aprobación: {{subject}}",
   "alert.memoryProposed": "Quiere recordar: {{subject}}",
   "openSession": "Abrir",
-  "dismiss": "Cerrar"
+  "dismiss": "Cerrar",
+  "approval.outside": "Cambia archivos fuera del proyecto",
+  "approval.opaque": "Ejecuta código que no se puede revisar de antemano",
+  "approvalUnconfined": "Si lo apruebas, este comando se ejecuta una vez fuera del entorno aislado.",
+  "sandboxTitle": "Entorno aislado de comandos",
+  "sandboxHelp": "Los comandos que ejecuta Second Moon solo pueden cambiar el proyecto, las carpetas temporales y las cachés de herramientas. Las rutas protegidas siguen siendo de solo lectura, incluso con comandos que las reglas no detectan. En uso: {{mode}}.",
+  "sandboxToggle": "Ejecutar comandos en el entorno aislado",
+  "sandboxOffHelp": "El entorno aislado está desactivado: los comandos solo se revisan con reglas, y uno que se les escape podría cambiar rutas protegidas o archivos fuera del proyecto.",
+  "sandboxUnavailableHelp": "No hay un entorno aislado disponible en este equipo (macOS Seatbelt o Linux bubblewrap), así que los comandos solo se revisan con reglas.",
+  "checkpointIgnored": "No se guardaron {{total}} rutas excluidas por las reglas de ignorado del proyecto: {{paths}}"
 }

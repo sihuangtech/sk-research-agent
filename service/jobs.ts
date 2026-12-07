@@ -5,6 +5,7 @@ import type { Changed } from './changes.js';
 import { DomainError } from './errors.js';
 import { captureArtifacts, scanWorkspace } from './research/workspace.js';
 import type { Store } from './store.js';
+import type { CommandSandbox } from './sandbox/index.js';
 
 export class Jobs {
   private children = new Map<string, { child: ChildProcess; job: Job; done: Promise<void> }>();
@@ -25,7 +26,13 @@ export class Jobs {
         });
       }
   }
-  async start(project: Project, command: string, sessionId: string | null = null) {
+  /** Starts `command` in the project. Commands the agent starts run inside its turn's sandbox. */
+  async start(
+    project: Project,
+    command: string,
+    sessionId: string | null = null,
+    sandbox?: CommandSandbox,
+  ) {
     const job: Job = {
       id: randomUUID(),
       projectId: project.id,
@@ -57,7 +64,7 @@ export class Jobs {
     const before = await scanWorkspace(project.path);
     const env = { ...process.env };
     delete env.AGENTIC_TOKEN;
-    const child = spawn(command, {
+    const child = spawn(sandbox ? sandbox.wrap(command, project.path, '/bin/sh') : command, {
       cwd: project.path,
       shell: true,
       env,

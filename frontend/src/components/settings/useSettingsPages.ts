@@ -87,7 +87,7 @@ export function useSettingsPages() {
       icon: FolderLock,
       label: partner('tab'),
       group: app('currentProject'),
-      items: [partner('protectedTitle'), partner('checkpointsTitle')].map((label) => ({ label })),
+      items: [partner('protectedTitle'), partner('sandboxTitle'), partner('checkpointsTitle')].map((label) => ({ label })),
     },
     {
       id: 'automations',

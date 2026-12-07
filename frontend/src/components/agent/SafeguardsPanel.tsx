@@ -4,6 +4,7 @@ import type { Checkpoint } from '../../../../shared/partner';
 import { request } from '../../api';
 import { formatDate } from '../../i18n';
 import { useWorkbench } from '../../state/WorkbenchContext';
+import SandboxSetting from './SandboxSetting';
 
 /** Read-only paths for the agent, and checkpoints to put project files back. */
 export default function SafeguardsPanel() {
@@ -69,6 +70,7 @@ export default function SafeguardsPanel() {
           </button>
         </div>
       ))}
+      <SandboxSetting />
       <div className="safeguards-heading">
         <h3>{t('checkpointsTitle')}</h3>
         <button
@@ -98,6 +100,16 @@ export default function SafeguardsPanel() {
               skipped: checkpoint.skipped,
             })}
           </small>
+          {!!checkpoint.ignoredCount && (
+            <small className="checkpoint-ignored">
+              {t('checkpointIgnored', {
+                total: checkpoint.ignoredCount,
+                paths: `${(checkpoint.ignored || []).join(', ')}${
+                  checkpoint.ignoredCount > (checkpoint.ignored?.length || 0) ? ', …' : ''
+                }`,
+              })}
+            </small>
+          )}
           <div className="record-actions">
             <button
               onClick={() => {

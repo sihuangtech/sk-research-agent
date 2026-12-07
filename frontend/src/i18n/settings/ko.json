@@ -48,6 +48,7 @@
   "poeHint": "Poe API 키로 Poe 계정의 포인트를 사용합니다. 모델 공급자 구독과 별개입니다.",
   "subscription": "구독",
   "title": "설정",
+  "backToWorkbench": "작업 공간으로",
   "workspaceSettings": "연구 작업 공간",
   "general": "일반",
   "connections": "계정 및 모델",

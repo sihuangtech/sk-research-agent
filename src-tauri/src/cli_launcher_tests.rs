@@ -76,7 +76,7 @@ fn does_not_create_unlisted_dirs_or_shadow_an_existing_command_or_link() {
 fn package_installed_launcher_on_system_path_prevents_a_second_user_copy() {
     let f = Fixture::new();
     // 模拟 .pkg 已注册系统入口；随后 .app 启动，即使个人路径优先也不重复写入。
-    f.run(&[f.system.clone()]).unwrap();
+    f.run(std::slice::from_ref(&f.system)).unwrap();
     let script = f.system.join(NAME);
     let original = script.metadata().unwrap().ino();
     f.run(&[f.personal(), f.system.clone()]).unwrap();
@@ -90,7 +90,7 @@ fn leaves_an_existing_hyphenated_name_alone() {
     let f = Fixture::new();
     let old_name = f.system.join("second-moon");
     fs::write(&old_name, b"another product").unwrap();
-    f.run(&[f.system.clone()]).unwrap();
+    f.run(std::slice::from_ref(&f.system)).unwrap();
     assert_eq!(fs::read(old_name).unwrap(), b"another product");
     assert_eq!(fs::read(f.system.join("secondmoon")).unwrap(), SCRIPT);
 }
@@ -104,14 +104,14 @@ fn rejects_writable_ancestors_and_symlinked_parents_without_writing_through_them
     assert!(f.run(&[f.personal()]).is_err());
     assert!(!outside.join("bin").exists());
     fs::set_permissions(f.root.join("usr/local"), fs::Permissions::from_mode(0o777)).unwrap();
-    assert!(f.run(&[f.system.clone()]).is_err());
+    assert!(f.run(std::slice::from_ref(&f.system)).is_err());
     assert!(!f.system.join(NAME).exists());
 }
 
 #[test]
 fn fallback_uses_only_an_existing_safe_system_dir_and_does_not_override_concurrent_files() {
     let f = Fixture::new();
-    f.run(&[f.system.clone()]).unwrap();
+    f.run(std::slice::from_ref(&f.system)).unwrap();
     assert!(!f.personal().exists());
     let dir = File::open(&f.system).unwrap();
     let destination = f.system.join(NAME);

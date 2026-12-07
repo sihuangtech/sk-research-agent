@@ -1,20 +1,72 @@
+[data-frame="custom"] {
+  --windows-toolbar-height: 36px;
+}
 .window-bar {
   position: relative;
   z-index: 30;
   display: flex;
-  height: 34px;
+  height: var(--windows-toolbar-height);
   align-items: stretch;
   border-bottom: 1px solid var(--line);
   background: var(--panel);
   user-select: none;
 }
-.window-bar button {
+.window-group > button,
+.window-control {
   padding: 0 12px;
   height: 100%;
   border-radius: 0;
 }
 .window-group {
   position: relative;
+  flex-shrink: 0;
+}
+.window-group > button {
+  white-space: nowrap;
+}
+.window-group > button[aria-expanded="true"] {
+  background: var(--active);
+}
+.window-leading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  margin: 3px 2px 3px 5px;
+  padding-inline: 8px;
+  color: var(--muted);
+}
+.window-leading[aria-expanded="true"] {
+  color: var(--ink);
+}
+.window-back {
+  color: var(--ink);
+  white-space: nowrap;
+}
+.window-bar .workspace-location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: 8px;
+  font-size: 12px;
+  min-width: 0;
+}
+.window-bar .workspace-location .muted {
+  white-space: nowrap;
+}
+.window-bar .workspace-actions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-inline: 5px 8px;
+}
+.window-bar .materials-toggle {
+  white-space: nowrap;
+  padding-block: 3px;
+}
+.window-bar .workspace-actions .icon-button {
+  padding: 5px;
 }
 .window-popup {
   position: absolute;
@@ -33,10 +85,11 @@
   min-height: 32px;
 }
 .window-drag {
-  flex: 1;
+  flex: 1 0 36px;
 }
 .window-control {
   width: 45px;
+  flex: 0 0 45px;
   display: grid;
   place-items: center;
 }
@@ -45,11 +98,24 @@
   color: white;
 }
 [data-frame="custom"] .workbench {
-  height: calc(100dvh - 34px);
+  height: calc(100dvh - var(--windows-toolbar-height));
 }
-[data-frame="custom"] .settings-dialog[open] {
-  position: fixed;
-  inset: 34px 0 0;
-  z-index: 20;
-  box-shadow: 0 0 0 100vmax var(--backdrop);
+[data-frame="custom"] .workbench:has(.workbench-navigation[hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-frame="custom"] .workbench-navigation:not([hidden]) {
+  display: block;
+}
+[data-frame="custom"] .workbench-navigation[hidden] {
+  display: none;
+}
+[data-frame="custom"] .settings-center {
+  height: calc(100dvh - var(--windows-toolbar-height));
+  grid-template-rows: minmax(0, 1fr);
+}
+[data-frame="custom"] .settings-center .settings-nav {
+  grid-area: 1 / 1;
+}
+[data-frame="custom"] .settings-center .settings-content {
+  grid-area: 1 / 2;
 }

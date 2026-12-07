@@ -1,8 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import cors from '@fastify/cors';
 import type { FastifyInstance } from 'fastify';
-import { z } from 'zod';
-import { DomainError, errorPayload, requestLocale } from '../errors.js';
+import { DomainError, errorResponse, requestLocale } from '../errors.js';
 
 const allowedOrigins = new Set([
   'http://localhost:5173',
@@ -27,8 +26,9 @@ export async function registerSecurity(app: FastifyInstance, token: string) {
       throw new DomainError('unauthenticated', 401);
   });
   app.setErrorHandler((error, request, reply) => {
-    const e = error as Error & { statusCode?: number };
-    const status = e instanceof z.ZodError ? 400 : e.statusCode || 400;
-    reply.code(status).send(errorPayload(error, requestLocale(request)));
+    const { status, body } = errorResponse(error, requestLocale(request));
+    // The full error stays in the service log; the page only sees the localized explanation.
+    if (status >= 500) console.error(`${request.method} ${request.routeOptions.url ?? ''}`, error);
+    reply.code(status).send(body);
   });
 }

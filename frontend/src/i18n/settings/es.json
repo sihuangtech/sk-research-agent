@@ -48,6 +48,7 @@
   "poeHint": "La clave API de Poe consume puntos de Poe, no la suscripción del proveedor del modelo.",
   "subscription": "Suscripción",
   "title": "Configuración",
+  "backToWorkbench": "Volver al espacio",
   "workspaceSettings": "Espacio de investigación",
   "general": "General",
   "connections": "Cuentas y modelos",

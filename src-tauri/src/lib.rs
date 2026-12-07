@@ -2,6 +2,7 @@ mod data_dir;
 #[cfg(target_os = "macos")]
 mod cli_launcher;
 mod localization;
+mod navigation;
 #[cfg(target_os = "macos")]
 mod mac_menu;
 
@@ -114,6 +115,7 @@ pub fn run() {
                 let _ = window.set_focus();
             }
         }))
+        .plugin(navigation::guard())
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())

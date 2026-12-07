@@ -1,5 +1,6 @@
 import { createInterface } from 'node:readline/promises';
 import { Writable } from 'node:stream';
+import { t } from './messages.mjs';
 export const interactive = () => Boolean(process.stdin.isTTY && process.stdout.isTTY);
 // 终端渲染时过滤不可信的控制序列（包括 OSC/CSI 的引入符）；不能让论文或工具输出伪装成终端指令。
 export const safeText = (text) =>
@@ -8,7 +9,7 @@ export const safeText = (text) =>
     '',
   );
 export async function ask(question, secret = false, cancel) {
-  if (!interactive()) throw new Error('此操作需要交互式终端。');
+  if (!interactive()) throw new Error(t('interactiveRequired'));
   cancel?.throwIfAborted();
   process.stderr.write(safeText(question) + ' ');
   const silent = new Writable({
@@ -26,7 +27,7 @@ export async function ask(question, secret = false, cancel) {
   io.once('SIGINT', () => stop.abort());
   // 区分 Ctrl+C 与 EOF：前者可以在取消发送后回到交互提示，后者应当退出。
   io.once('close', () =>
-    stop.abort(Object.assign(new Error('终端输入结束。'), { code: 'CLI_EOF' })),
+    stop.abort(Object.assign(new Error(t('inputEnded')), { code: 'CLI_EOF' })),
   );
   try {
     return await io.question('', {

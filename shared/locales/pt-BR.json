@@ -37,7 +37,7 @@
   "researchExecutionLabel": "Consultar execuções reais",
   "researchExecutionDescription": "Ler eventos de ferramentas e comandos observados pelo aplicativo. A conclusão da execução não valida uma afirmação.",
   "trayShow": "Abrir Second Moon",
-  "trayQuit": "Sair e parar trabalhos locais",
+  "trayQuit": "Sair do Second Moon",
   "trayTooltip": "Second Moon — Em segundo plano",
   "windowTitle": "Second Moon",
   "toolCall": "Chamada de ferramenta",
@@ -100,7 +100,11 @@
   "reportCitationsMissing": "Nenhum registro corresponde a estas citações: {{ids}}. Use os IDs de registros reais ou remova as conclusões sem apoio.",
   "reportCitationsRequired": "O relatório não cita nenhum registro. Indique a base de cada conclusão como [#8 primeiros caracteres do ID].",
   "reportNoRecords": "Ainda não há registros de pesquisa neste período, então não é possível gerar um relatório.",
-  "checkpointBusy": "Ainda há uma sessão em andamento neste projeto. Aguarde terminar ou pare-a antes de restaurar.",
+  "checkpointBusy": "Ainda há uma sessão ou execução em segundo plano em andamento neste projeto. Aguarde terminar ou interrompa-a antes de restaurar.",
   "checkpointUnavailable": "Não foi possível criar o ponto de restauração: requer Git, no máximo 20.000 arquivos e no máximo 1 GB fora dos caminhos protegidos.",
-  "protectedPathInvalid": "Informe um arquivo ou pasta existente dentro do projeto (não a raiz)."
+  "protectedPathInvalid": "Informe um arquivo ou pasta existente dentro do projeto (não a raiz).",
+  "sandboxUnavailable": "Nenhuma sandbox de comandos está disponível neste dispositivo.",
+  "internalError": "Ocorreu um erro interno no Second Moon. Tente novamente; se continuar acontecendo, reinicie o aplicativo.",
+  "fileUnavailable": "Não é possível acessar este arquivo ou pasta. Verifique se ele existe e se você tem permissão para abri-lo.",
+  "storeTooNew": "Estes dados foram salvos por uma versão mais recente do Second Moon. Atualize o aplicativo antes de abri-los."
 }

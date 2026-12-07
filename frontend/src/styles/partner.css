@@ -114,6 +114,24 @@
   justify-content: space-between;
   gap: 10px;
 }
+.approval-note {
+  margin: 8px 0 0;
+  color: var(--warn);
+}
+.sandbox-toggle {
+  display: flex;
+  gap: 7px;
+  margin: 6px 0 2px;
+  font-size: 12px;
+}
+.sandbox-off {
+  color: var(--warn);
+}
+.checkpoint-ignored {
+  display: block;
+  color: var(--subtle);
+  overflow-wrap: anywhere;
+}
 .protected-path code,
 .checkpoint-label {
   overflow-wrap: anywhere;

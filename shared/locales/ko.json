@@ -37,7 +37,7 @@
   "researchExecutionLabel": "실제 실행 확인",
   "researchExecutionDescription": "앱이 관찰한 도구 및 명령 이벤트를 읽습니다. 실행 종료는 결론을 검증하지 않습니다.",
   "trayShow": "Second Moon 열기",
-  "trayQuit": "종료 및 로컬 작업 중지",
+  "trayQuit": "Second Moon 종료",
   "trayTooltip": "Second Moon — 백그라운드 실행 중",
   "windowTitle": "Second Moon",
   "toolCall": "도구 호출",
@@ -100,7 +100,11 @@
   "reportCitationsMissing": "다음 인용과 일치하는 연구 기록이 없습니다: {{ids}}. 실제 기록 ID로 고치거나 근거 없는 결론을 삭제하세요.",
   "reportCitationsRequired": "보고서가 연구 기록을 하나도 인용하지 않았습니다. 각 결론의 근거를 [#기록 ID 앞 8자리]로 표시하세요.",
   "reportNoRecords": "이 기간에는 아직 연구 기록이 없어 보고서를 만들 수 없습니다.",
-  "checkpointBusy": "이 프로젝트에서 아직 실행 중인 세션이 있습니다. 끝나거나 중지한 뒤 복원하세요.",
+  "checkpointBusy": "이 프로젝트에서 세션 또는 백그라운드 실행이 아직 진행 중입니다. 끝날 때까지 기다리거나 중지한 뒤 복원하세요.",
   "checkpointUnavailable": "체크포인트를 만들 수 없습니다. Git이 설치되어 있어야 하고, 프로젝트 파일이 2만 개 이하, 보호 경로 밖 용량이 1GB 이하여야 합니다.",
-  "protectedPathInvalid": "프로젝트 안에 있는 파일 또는 폴더 경로를 입력하세요(프로젝트 루트는 불가)."
+  "protectedPathInvalid": "프로젝트 안에 있는 파일 또는 폴더 경로를 입력하세요(프로젝트 루트는 불가).",
+  "sandboxUnavailable": "이 기기에서는 명령 샌드박스를 사용할 수 없습니다.",
+  "internalError": "Second Moon 내부에서 오류가 발생했습니다. 다시 시도하고, 계속 발생하면 앱을 다시 시작하세요.",
+  "fileUnavailable": "이 파일 또는 폴더에 접근할 수 없습니다. 존재하는지, 접근 권한이 있는지 확인하세요.",
+  "storeTooNew": "이 데이터는 더 새로운 버전의 Second Moon에서 저장되었습니다. 열기 전에 앱을 업데이트하세요."
 }

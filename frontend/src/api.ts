@@ -72,6 +72,14 @@ export async function fileBlob(projectId: string, path: string) {
   if (!response.ok) await responseError(response);
   return response.blob();
 }
+/**
+ * Opens a web page in the system browser. The desktop app asks the local service, which accepts
+ * only http(s) addresses; the browser build opens a separate tab without access to this page.
+ */
+export async function openExternal(url: string) {
+  if (isTauri()) await request('/links/open', 'POST', { url });
+  else window.open(url, '_blank', 'noopener,noreferrer');
+}
 /** Reports each change notice; `null` (on every connection) means reload everything. */
 export async function watchChanges(
   signal: AbortSignal,

@@ -1,12 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { Minus, Square, Copy, X } from 'lucide-react';
+import { ArrowLeft, Copy, Minus, PanelLeft, Square, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type messages from '../../../shared/locales/en.json';
+import { WorkspaceActions, WorkspaceLocation } from '../components/workspace/WorkspaceHeader';
 type Label = keyof typeof messages;
 export type Action = 'about' | 'settings' | 'new' | 'open';
-export function WindowBar({ action }: { action: (name: Action) => void }) {
+export function WindowBar({
+  action,
+  sidebarOpen,
+  onToggleSidebar,
+  onBack,
+}: {
+  action: (name: Action) => void;
+  sidebarOpen: boolean;
+  onToggleSidebar: () => void;
+  onBack?: () => void;
+}) {
   const { t } = useTranslation('service');
+  const { t: ui } = useTranslation();
+  const { t: settings } = useTranslation('settings');
   const [menu, setMenu] = useState('');
   const [max, setMax] = useState(false);
   const bar = useRef<HTMLElement>(null);
@@ -21,7 +34,8 @@ export function WindowBar({ action }: { action: (name: Action) => void }) {
     sync();
     const stop = win.onResized(sync);
     const outside = (e: PointerEvent) => {
-      if (!bar.current?.contains(e.target as Node)) setMenu('');
+      const element = e.target;
+      if (!(element instanceof Element) || !element.closest('.window-group')) setMenu('');
     };
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMenu('');
@@ -91,15 +105,28 @@ export function WindowBar({ action }: { action: (name: Action) => void }) {
         [max ? 'deskRestore' : 'deskMax', () => void win.toggleMaximize()],
       ],
     ],
-    [
-      'deskHelp',
-      [
-        ['deskAbout', bound('about')],
-      ],
-    ],
+    ['deskHelp', [['deskAbout', bound('about')]]],
   ];
   return (
     <header ref={bar} className="window-bar">
+      {onBack ? (
+        <button type="button" className="window-leading window-back" onClick={onBack}>
+          <ArrowLeft size={16} aria-hidden="true" />
+          <span>{settings('backToWorkbench')}</span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="window-leading"
+          title={ui('projectNavigation')}
+          aria-label={ui('projectNavigation')}
+          aria-controls="workbench-navigation"
+          aria-expanded={sidebarOpen}
+          onClick={onToggleSidebar}
+        >
+          <PanelLeft size={16} aria-hidden="true" />
+        </button>
+      )}
       {groups.map(([name, items]) => (
         <div className="window-group" key={name}>
           <button
@@ -129,7 +156,10 @@ export function WindowBar({ action }: { action: (name: Action) => void }) {
           )}
         </div>
       ))}
+      {!onBack && <WorkspaceLocation />}
+      {/* 只把空白留给系统拖动和双击最大化，避免菜单和面板开关吞掉鼠标事件。 */}
       <div className="window-drag" data-tauri-drag-region />
+      {!onBack && <WorkspaceActions />}
       {(
         [
           ['deskMin', Minus, () => win.minimize()],

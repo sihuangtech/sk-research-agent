@@ -34,6 +34,11 @@ await copyFile(
   join(root, 'shared/research-workflow.json'),
   join(runtime, 'shared/research-workflow.json'),
 );
+// The CLI reads its messages from the shared catalogs, one file per registered language.
+await copyFile(join(root, 'shared/languages.json'), join(runtime, 'shared/languages.json'));
+await cp(join(root, 'shared/locales/cli'), join(runtime, 'shared/locales/cli'), {
+  recursive: true,
+});
 // Install outside the checkout: a parent workspace must not satisfy missing production modules.
 const isolated = await mkdtemp(join(tmpdir(), 'second-moon-production-'));
 try {

@@ -37,7 +37,7 @@
   "researchExecutionLabel": "查看實際執行",
   "researchExecutionDescription": "讀取程式記錄的專案工具與命令事件。執行完成不代表結論正確。",
   "trayShow": "開啟第二月亮",
-  "trayQuit": "結束程式並停止本機任務",
+  "trayQuit": "結束第二月亮",
   "trayTooltip": "第二月亮 — 正在背景執行",
   "windowTitle": "第二月亮",
   "toolCall": "工具呼叫",
@@ -100,7 +100,11 @@
   "reportCitationsMissing": "這些引用找不到對應的研究紀錄：{{ids}}。請改為真實紀錄的編號，或刪除沒有依據的結論。",
   "reportCitationsRequired": "報告沒有引用任何研究紀錄。請以 [#紀錄編號前 8 碼] 標註每項結論的依據。",
   "reportNoRecords": "這段期間內還沒有研究紀錄，暫時無法產生報告。",
-  "checkpointBusy": "專案中仍有工作階段正在執行，請等它結束或停止後再還原。",
+  "checkpointBusy": "專案中還有對話或背景任務正在執行，請等它結束或停止後再還原。",
   "checkpointUnavailable": "無法建立檢查點：需要已安裝 Git，專案檔案不超過 2 萬個，且受保護路徑以外的內容不超過 1 GB。",
-  "protectedPathInvalid": "請填寫專案內已存在的檔案或資料夾路徑（不能是專案根目錄）。"
+  "protectedPathInvalid": "請填寫專案內已存在的檔案或資料夾路徑（不能是專案根目錄）。",
+  "sandboxUnavailable": "此裝置沒有可用的命令沙箱。",
+  "internalError": "第二月亮內部發生錯誤。請重試；如果持續出現，請重新啟動應用程式。",
+  "fileUnavailable": "無法存取這個檔案或資料夾。請確認它存在，並且你有存取權限。",
+  "storeTooNew": "這些資料由較新版本的第二月亮儲存。請先更新應用程式再開啟。"
 }

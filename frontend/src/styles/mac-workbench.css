@@ -1,0 +1,79 @@
+/* AppKit 自己定位原生红黄绿。32px 的控件带以原生按钮实测的 y=16 为中心，
+   下方留 4px；不通过加高原生标题栏来移动系统按钮。 */
+[data-frame="mac-overlay"] {
+  --mac-toolbar-height: 36px;
+  --mac-toolbar-bottom: 4px;
+  --mac-native-buttons-width: 84px;
+}
+[data-frame="mac-overlay"] .workbench.studio-workbench {
+  grid-template-rows: var(--mac-toolbar-height) minmax(0, 1fr);
+}
+[data-frame="mac-overlay"] .studio-workbench:has(.workbench-navigation[hidden]) {
+  grid-template-columns: 128px minmax(0, 1fr);
+}
+.mac-window-controls {
+  grid-area: 1 / 1;
+  background: var(--rail);
+  border-right: 1px solid var(--line);
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  padding-block-end: var(--mac-toolbar-bottom);
+  padding-inline-start: var(--mac-native-buttons-width);
+}
+.mac-sidebar-toggle {
+  flex-shrink: 0;
+  align-items: center;
+  color: var(--muted);
+}
+[data-frame="mac-overlay"] .mac-sidebar-toggle,
+[data-frame="mac-overlay"] .workspace-header .icon-button {
+  padding: 5px 7px;
+}
+.mac-sidebar-toggle[aria-expanded="true"] {
+  color: var(--ink);
+}
+.mac-window-drag,
+.workspace-drag {
+  flex: 1;
+  align-self: stretch;
+  user-select: none;
+}
+[data-frame="mac-overlay"] .studio-workbench > .workspace-header {
+  grid-area: 1 / 2;
+  height: var(--mac-toolbar-height);
+  min-width: 0;
+  padding-inline: 16px;
+  padding-block-end: calc(var(--mac-toolbar-bottom) - 1px);
+  gap: 8px;
+  background: var(--panel);
+}
+[data-frame="mac-overlay"] .workspace-header .materials-toggle {
+  padding-block: 3px;
+}
+[data-frame="mac-overlay"] .studio-workbench .workspace-drag {
+  min-width: 24px;
+}
+[data-frame="mac-overlay"] .workbench-navigation {
+  grid-area: 2 / 1;
+}
+[data-frame="mac-overlay"] .workbench-navigation[hidden] {
+  display: none;
+}
+[data-frame="mac-overlay"] .workbench-navigation .sidebar {
+  padding-top: 12px;
+}
+[data-frame="mac-overlay"] .sidebar .brand {
+  padding-bottom: 20px;
+}
+[data-frame="mac-overlay"] .reading-desk {
+  grid-area: 2 / 2;
+}
+[data-frame="mac-overlay"] .workbench-navigation[hidden] + .reading-desk {
+  grid-column: 1 / -1;
+}
+[data-frame="mac-overlay"] .studio-workbench:has(.workbench-navigation[hidden]) .mac-window-controls {
+  background: var(--panel);
+  border-right: 0;
+  border-bottom: 1px solid var(--line);
+}

@@ -2,51 +2,45 @@ import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { AgentMessage } from '@earendil-works/pi-agent-core';
 import { type AgentSession, SessionManager } from '@earendil-works/pi-coding-agent';
 import type { Conversation, SessionSnapshot } from '../shared/contracts.js';
 import type { Locale } from '../shared/locale.js';
-import { Approvals, createGuard, installGuard } from './agent/guard.js';
+import { Approvals } from './agent/guard.js';
 import { eventSummary, presentMessages } from './agent/messages.js';
-import { createResearchSession, type TurnOptions } from './agent/runtime.js';
+import type { TurnOptions } from './agent/runtime.js';
+import { type LiveSession, openTurn, type TurnServices } from './agent/turn.js';
 import type { Changed } from './changes.js';
 import { Checkpoints } from './checkpoints.js';
 import { DomainError } from './errors.js';
 import type { Jobs } from './jobs.js';
 import { type SecretStore } from './providers.js';
 import type { Store } from './store.js';
-import { ExecutionAudit } from './research/audit.js';
+import type { SandboxPreference } from './sandbox/index.js';
 import { saveHandoff } from './research/handoff.js';
 import type { DesktopReveal } from './desktop/reveal.js';
 
 export { presentMessages } from './agent/messages.js';
 export type { TurnOptions } from './agent/runtime.js';
 
-interface LiveSession {
-  session?: AgentSession;
-  partial?: AgentMessage;
-  activeTools: Set<string>;
-  queued: string[];
-  done?: Promise<void>;
-  ready: Promise<void>;
-  aborting: boolean;
-  audit?: ExecutionAudit;
-}
 export class ResearchAgent {
   private live = new Map<string, LiveSession>();
   private closing = false;
   readonly approvals: Approvals;
   readonly checkpoints: Checkpoints;
+  private services: TurnServices;
   constructor(
     private store: Store,
-    private jobs: Jobs,
-    private secrets: SecretStore,
-    private dataDir: string,
+    jobs: Jobs,
+    secrets: SecretStore,
+    dataDir: string,
     private changed: Changed,
-    private desktopReveal: DesktopReveal,
+    desktopReveal: DesktopReveal,
+    sandboxes: SandboxPreference,
   ) {
     this.approvals = new Approvals(changed);
     this.checkpoints = new Checkpoints(store, dataDir);
+    const { approvals } = this;
+    this.services = { store, jobs, secrets, dataDir, changed, approvals, desktopReveal, sandboxes };
   }
   isRunning(id: string) {
     return this.live.has(id);
@@ -65,7 +59,7 @@ export class ResearchAgent {
   async create(projectId: string, providerId: string, title = '') {
     const project = await this.store.get('projects', projectId);
     await this.store.get('providers', providerId);
-    const directory = join(this.dataDir, 'sessions');
+    const directory = join(this.services.dataDir, 'sessions');
     await mkdir(directory, { recursive: true });
     const manager = SessionManager.create(project.path, directory);
     const conversation: Conversation = {
@@ -158,64 +152,11 @@ export class ResearchAgent {
         locale,
         title: record.title || visible.slice(0, 44),
       });
-      const { projectId } = record;
-      const project = await this.store.get('projects', projectId);
+      const project = await this.store.get('projects', record.projectId);
       const profile = options.profile || 'full';
       // Turns that can change files start from a checkpoint the researcher can restore.
       if (profile === 'full') await this.checkpoints.create(project, id, visible).catch(() => null);
-      const session = await createResearchSession(
-        this.store,
-        this.jobs,
-        this.secrets,
-        this.dataDir,
-        record,
-        id,
-        locale,
-        visible,
-        this.changed,
-        {
-          profile,
-          workflow: options.workflow,
-          reportKind: options.reportKind,
-          reveal: options.unattended ? undefined : this.desktopReveal,
-          approvals: this.approvals,
-        },
-      );
-      state.session = session;
-      const audit = new ExecutionAudit(this.store, projectId, id, project.path, () =>
-        this.changed({ research: [projectId] }),
-      );
-      state.audit = audit;
-      installGuard(
-        session.agent,
-        createGuard({
-          workflowRoot: options.workflow ? project.path : undefined,
-          approvals: this.approvals,
-          sessionId: id,
-          projectId,
-          protectedPaths: project.protectedPaths || [],
-          unattended: Boolean(options.unattended),
-          locale,
-          allowed: (callId, tool) => audit.prepare(callId, tool),
-        }),
-      );
-      await this.store.put('sessions', {
-        ...(await this.store.get('sessions', id)),
-        sessionFile: session.sessionFile!,
-      });
-      session.subscribe((event) => {
-        state.audit?.observe(event);
-        if (event.type === 'message_update') state.partial = event.message;
-        if (event.type === 'message_end') {
-          state.partial = undefined;
-          if (event.message.role === 'user') state.queued.shift();
-        }
-        if (event.type === 'tool_execution_start') state.activeTools.add(event.toolName);
-        if (event.type === 'tool_execution_end') state.activeTools.delete(event.toolName);
-        // Streaming updates touch only this session; finished tools may also have changed files.
-        const files = event.type === 'tool_execution_end' ? [projectId] : [];
-        this.changed({ sessions: [id], files });
-      });
+      const session = await openTurn(this.services, record, project, locale, visible, options, state);
       state.done = this.run(id, text, visible, session, state);
       this.changed({ overview: true, sessions: [id] });
     } catch (error) {

@@ -13,9 +13,9 @@
   "checkpointNow": "Enregistrer",
   "checkpointManual": "Enregistré manuellement",
   "checkpointMeta": "{{date}} — {{files}} fichiers — {{skipped}} ignorés",
-  "checkpointSkippedHelp": "Les fichiers de plus de 20 Mo et les chemins protégés ne sont ni enregistrés ni restaurés.",
+  "checkpointSkippedHelp": "Les fichiers de plus de 20 Mo, les chemins protégés et les chemins exclus par le .gitignore du projet ne sont ni enregistrés ni restaurés.",
   "restore": "Restaurer",
-  "restoreConfirm": "Les fichiers du projet reviendront à leur état de « {{label}} » et les fichiers créés depuis seront supprimés. Les chemins protégés et les gros fichiers ne sont pas touchés. L’état actuel est d’abord enregistré, donc c’est annulable. Restaurer ?",
+  "restoreConfirm": "Les fichiers du projet reviendront à leur état de « {{label}} » et les fichiers créés depuis seront supprimés. Les chemins protégés, les gros fichiers et les chemins ignorés ne sont pas touchés. L’état actuel est d’abord enregistré, donc c’est annulable. Restaurer ?",
   "checkpointsUnavailable": "Les points de restauration nécessitent Git.",
   "checkpointsEmpty": "Aucun point de restauration.",
   "approvalTitle": "Votre accord est nécessaire",
@@ -49,5 +49,14 @@
   "alert.approvalNeeded": "Votre accord est nécessaire : {{subject}}",
   "alert.memoryProposed": "Aimerait retenir : {{subject}}",
   "openSession": "Ouvrir",
-  "dismiss": "Fermer"
+  "dismiss": "Fermer",
+  "approval.outside": "Modifie des fichiers hors du projet",
+  "approval.opaque": "Exécute du code impossible à vérifier à l’avance",
+  "approvalUnconfined": "Si vous l’approuvez, cette commande s’exécute une fois hors du bac à sable.",
+  "sandboxTitle": "Bac à sable des commandes",
+  "sandboxHelp": "Les commandes lancées par Second Moon ne peuvent modifier que le projet, les dossiers temporaires et les caches d’outils. Les chemins protégés restent en lecture seule, même pour les commandes que les règles ne repèrent pas. Mécanisme : {{mode}}.",
+  "sandboxToggle": "Exécuter les commandes dans le bac à sable",
+  "sandboxOffHelp": "Le bac à sable est désactivé : les commandes ne sont vérifiées que par des règles, et une commande qui leur échappe pourrait modifier des chemins protégés ou des fichiers hors du projet.",
+  "sandboxUnavailableHelp": "Aucun bac à sable n’est disponible sur cet ordinateur (macOS Seatbelt ou Linux bubblewrap) : les commandes ne sont vérifiées que par des règles.",
+  "checkpointIgnored": "{{total}} chemins exclus par les règles d’ignorance du projet n’ont pas été enregistrés : {{paths}}"
 }

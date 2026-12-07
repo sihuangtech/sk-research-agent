@@ -37,7 +37,7 @@
   "researchExecutionLabel": "Inspect actual executions",
   "researchExecutionDescription": "Read app-observed project tool and command events. Completion means execution ended, not that a conclusion is valid.",
   "trayShow": "Open Second Moon",
-  "trayQuit": "Quit and stop local jobs",
+  "trayQuit": "Quit Second Moon",
   "trayTooltip": "Second Moon — Running in background",
   "windowTitle": "Second Moon",
   "toolCall": "Tool call",
@@ -100,7 +100,11 @@
   "reportCitationsMissing": "No research record matches these citations: {{ids}}. Use the IDs of real records or remove the unsupported conclusions.",
   "reportCitationsRequired": "The report cites no research records. Mark the basis of each conclusion as [#first 8 characters of the record ID].",
   "reportNoRecords": "There are no research records in this period yet, so no report can be written.",
-  "checkpointBusy": "A session in this project is still running. Wait for it to finish or stop it before restoring.",
+  "checkpointBusy": "A session or background run in this project is still running. Wait for it to finish or stop it before restoring.",
   "checkpointUnavailable": "Could not create a checkpoint. It needs Git installed, at most 20,000 project files, and at most 1 GB outside protected paths.",
-  "protectedPathInvalid": "Enter an existing file or folder inside the project (not the project root)."
+  "protectedPathInvalid": "Enter an existing file or folder inside the project (not the project root).",
+  "sandboxUnavailable": "No command sandbox is available on this device.",
+  "internalError": "Something went wrong inside Second Moon. Try again; if it keeps happening, restart the app.",
+  "fileUnavailable": "This file or folder cannot be accessed. Check that it exists and that you have permission to open it.",
+  "storeTooNew": "This data was saved by a newer version of Second Moon. Update the app before opening it."
 }

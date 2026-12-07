@@ -84,6 +84,7 @@ export class Checkpoints {
       await this.git(project, ['add', '--all']);
       await this.git(project, ['commit', '--quiet', '--allow-empty', '-m', label || '-']);
       const files = (await this.git(project, ['ls-files'])).split('\n').filter(Boolean).length;
+      const ignored = await this.ignoredByProject(project, skip);
       const checkpoint: Checkpoint = {
         id: randomUUID(),
         projectId: project.id,
@@ -93,12 +94,39 @@ export class Checkpoints {
         createdAt: Date.now(),
         files,
         skipped: skip.size,
+        ignored: ignored.slice(0, 20),
+        ignoredCount: ignored.length,
       };
       await this.store.put('checkpoints', checkpoint);
       const old = (await this.list(project.id)).slice(keep);
       for (const entry of old) await this.store.remove('checkpoints', entry.id);
       return checkpoint;
     });
+  }
+  /**
+   * Paths the project's own ignore rules (.gitignore, the user's global Git ignore) leave out of
+   * checkpoints, so the researcher can see what a restore would not bring back. Ignored folders are
+   * listed once; tool folders and files skipped for size or protection are not repeated here.
+   */
+  private async ignoredByProject(project: Project, skip: Set<string>) {
+    const listed = await this.git(project, [
+      'ls-files',
+      '--others',
+      '--ignored',
+      '--exclude-standard',
+      '--directory',
+      '-z',
+    ]);
+    const skipped = new Set([...skip].map(toPosix));
+    const protectedPaths = project.protectedPaths || [];
+    return listed
+      .split('\0')
+      .filter(Boolean)
+      .filter((path) => {
+        const parts = path.split('/').filter(Boolean);
+        if (parts.some((part) => ignoredFolders.has(part)) || skipped.has(path)) return false;
+        return !protectedPaths.some((p) => insidePath(path, p));
+      });
   }
   /** Large files and protected paths, which checkpoints neither record nor restore. */
   private async skipped(project: Project, scan?: Awaited<ReturnType<typeof scanWorkspace>>) {
@@ -126,7 +154,12 @@ export class Checkpoints {
     const target = await this.store.get('checkpoints', id);
     const project = await this.store.get('projects', target.projectId);
     const sessions = await this.store.list('sessions');
-    if (sessions.some((s) => s.projectId === project.id && s.status === 'running'))
+    const jobs = await this.store.list('jobs');
+    // A running session or background command could write files while they are put back.
+    if (
+      sessions.some((s) => s.projectId === project.id && s.status === 'running') ||
+      jobs.some((job) => job.projectId === project.id && job.status === 'running')
+    )
       throw new DomainError('checkpointBusy', 409);
     const safety = await this.create(project, null, label);
     if (!safety) throw new DomainError('checkpointUnavailable');

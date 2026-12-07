@@ -48,6 +48,7 @@
   "poeHint": "La clé API Poe utilise vos points Poe, pas un abonnement au fournisseur du modèle.",
   "subscription": "Abonnement",
   "title": "Paramètres",
+  "backToWorkbench": "Retour à l’espace",
   "workspaceSettings": "Espace de recherche",
   "general": "Général",
   "connections": "Comptes et modèles",

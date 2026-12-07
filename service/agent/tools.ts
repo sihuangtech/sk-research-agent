@@ -6,12 +6,15 @@ import type { Locale } from '../../shared/locale.js';
 import type { Jobs } from '../jobs.js';
 import { readPdf } from '../pdf.js';
 import type { Store } from '../store.js';
+import type { CommandSandbox } from '../sandbox/index.js';
+import packageInfo from '../../package.json' with { type: 'json' };
 export function createResearchTools(
   project: Project,
   id: string,
   jobs: Jobs,
   store: Store,
   locale: Locale,
+  sandbox?: CommandSandbox,
 ): ToolDefinition[] {
   const reply = (data: unknown) => ({
     content: [{ type: 'text' as const, text: JSON.stringify(data) }],
@@ -40,7 +43,7 @@ export function createResearchTools(
       description: message('jobDescription', locale),
       parameters: Type.Object({ command: Type.String({ maxLength: 16000 }) }),
       execute: async (_id, args) =>
-        reply(await jobs.start(project, (args as { command: string }).command, id)),
+        reply(await jobs.start(project, (args as { command: string }).command, id, sandbox)),
     },
     {
       name: 'job_status',
@@ -67,7 +70,7 @@ export function createResearchTools(
             signal || new AbortController().signal,
             AbortSignal.timeout(20000),
           ]),
-          headers: { 'User-Agent': 'SecondMoon/0.4' },
+          headers: { 'User-Agent': `SecondMoon/${packageInfo.version}` },
         });
         if (!result.ok) throw new Error(`Crossref HTTP ${result.status}`);
         const data = (await result.json()) as {

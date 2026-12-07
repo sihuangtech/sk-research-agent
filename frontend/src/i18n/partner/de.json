@@ -13,9 +13,9 @@
   "checkpointNow": "Jetzt speichern",
   "checkpointManual": "Manuell gespeichert",
   "checkpointMeta": "{{date}} — {{files}} Dateien — {{skipped}} ausgelassen",
-  "checkpointSkippedHelp": "Dateien über 20 MB und geschützte Pfade werden weder gespeichert noch wiederhergestellt.",
+  "checkpointSkippedHelp": "Dateien über 20 MB, geschützte Pfade und vom .gitignore des Projekts ausgeschlossene Pfade werden weder gespeichert noch wiederhergestellt.",
   "restore": "Wiederherstellen",
-  "restoreConfirm": "Die Projektdateien werden auf den Stand von „{{label}}“ zurückgesetzt, später angelegte Dateien werden entfernt. Geschützte Pfade und große Dateien bleiben unberührt. Der aktuelle Stand wird vorher gespeichert und lässt sich wiederherstellen. Fortfahren?",
+  "restoreConfirm": "Die Projektdateien werden auf den Stand von „{{label}}“ zurückgesetzt, später angelegte Dateien werden entfernt. Geschützte Pfade, große Dateien und ignorierte Pfade bleiben unberührt. Der aktuelle Stand wird vorher gespeichert und lässt sich wiederherstellen. Fortfahren?",
   "checkpointsUnavailable": "Für Wiederherstellungspunkte muss Git installiert sein.",
   "checkpointsEmpty": "Noch keine Wiederherstellungspunkte.",
   "approvalTitle": "Deine Freigabe ist nötig",
@@ -49,5 +49,14 @@
   "alert.approvalNeeded": "Deine Freigabe ist nötig: {{subject}}",
   "alert.memoryProposed": "Würde sich gern merken: {{subject}}",
   "openSession": "Öffnen",
-  "dismiss": "Schließen"
+  "dismiss": "Schließen",
+  "approval.outside": "Ändert Dateien außerhalb des Projekts",
+  "approval.opaque": "Führt Code aus, der sich vorab nicht prüfen lässt",
+  "approvalUnconfined": "Wenn Sie zustimmen, läuft dieser Befehl einmal außerhalb der Sandbox.",
+  "sandboxTitle": "Befehls-Sandbox",
+  "sandboxHelp": "Von Second Moon ausgeführte Befehle können nur das Projekt, temporäre Ordner und Tool-Caches ändern. Geschützte Pfade bleiben schreibgeschützt, auch bei Befehlen, die die Regeln übersehen. Verwendet: {{mode}}.",
+  "sandboxToggle": "Befehle in der Sandbox ausführen",
+  "sandboxOffHelp": "Die Sandbox ist aus: Befehle werden nur per Regeln geprüft, und ein übersehener Befehl könnte geschützte Pfade oder Dateien außerhalb des Projekts ändern.",
+  "sandboxUnavailableHelp": "Auf diesem Computer ist keine Befehls-Sandbox verfügbar (macOS Seatbelt oder Linux bubblewrap), daher werden Befehle nur per Regeln geprüft.",
+  "checkpointIgnored": "{{total}} von den Ignorier-Regeln des Projekts ausgeschlossene Pfade wurden nicht gespeichert: {{paths}}"
 }

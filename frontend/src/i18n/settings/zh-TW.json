@@ -48,6 +48,7 @@
   "poeHint": "使用 Poe 的 API Key，消耗 Poe 帳號點數，而非底層模型供應商的會員額度。",
   "subscription": "訂閱額度",
   "title": "設定",
+  "backToWorkbench": "返回工作台",
   "workspaceSettings": "研究工作空間",
   "general": "一般",
   "connections": "帳號與模型",

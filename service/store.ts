@@ -13,6 +13,7 @@ import type {
   Provider,
 } from '../shared/contracts.js';
 import { DomainError } from './errors.js';
+import { migrations, schemaVersion } from './migrations.js';
 import type { Checkpoint } from '../shared/partner.js';
 import type { ArtifactRun, ExecutionEvent, ResearchEntry } from '../shared/research.js';
 
@@ -23,7 +24,7 @@ const records = sqliteTable('records', {
   data: text('data').notNull(),
 });
 interface Collections {
-  desktopPreferences: { id: 'desktop-computer-use'; enabled: boolean };
+  desktopPreferences: { id: 'desktop-computer-use' | 'command-sandbox'; enabled: boolean };
   projects: Project;
   sessions: Conversation;
   providers: Provider;
@@ -42,17 +43,32 @@ export class Store {
     await mkdir(directory, { recursive: true, mode: 0o700 });
     const client = createClient({ url: `file:${join(directory, 'research.sqlite')}` });
     await client.execute('PRAGMA journal_mode=WAL');
-    await client.execute(
-      'CREATE TABLE IF NOT EXISTS records (id TEXT PRIMARY KEY, kind TEXT NOT NULL, data TEXT NOT NULL)',
-    );
-    await client.execute('CREATE INDEX IF NOT EXISTS records_kind ON records(kind)');
-    await client.execute(
-      'CREATE TABLE IF NOT EXISTS execution_events (id TEXT PRIMARY KEY, project_id TEXT NOT NULL, data TEXT NOT NULL)',
-    );
-    await client.execute(
-      'CREATE INDEX IF NOT EXISTS execution_project ON execution_events(project_id)',
-    );
+    try {
+      await Store.migrate(client);
+    } catch (error) {
+      client.close();
+      throw error;
+    }
     return new Store(client, drizzle(client));
+  }
+  /** Brings the schema up to this release. A database from a newer release is never touched. */
+  private static async migrate(client: ReturnType<typeof createClient>) {
+    await client.execute('CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
+    const row = (await client.execute("SELECT value FROM meta WHERE key = 'schema_version'")).rows[0];
+    const current = row ? Number(row.value) : 0;
+    if (!Number.isSafeInteger(current) || current > schemaVersion)
+      throw Object.assign(new DomainError('storeTooNew'), { statusCode: 409 });
+    for (let version = current + 1; version <= schemaVersion; version++)
+      await client.batch(
+        [
+          ...migrations[version - 1],
+          {
+            sql: "INSERT INTO meta (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+            args: [String(version)],
+          },
+        ],
+        'write',
+      );
   }
   async list<K extends keyof Collections>(kind: K): Promise<Collections[K][]> {
     return (await this.db.select().from(records).where(eq(records.kind, kind))).map((r) =>
