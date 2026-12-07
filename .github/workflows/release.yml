@@ -133,9 +133,9 @@ jobs:
           bundle=src-tauri/target/release/bundle
           arch=$([[ "${{ matrix.arch }}" == arm64 ]] && echo aarch64 || echo x64)
           mkdir -p out
-          cp "$bundle/dmg/Second Moon_${version}_${arch}.dmg" "out/SecondMoon_${version}_macos_${{ matrix.arch }}.dmg"
+          cp "$bundle/dmg/Second Moon_${version}_${arch}.dmg" "out/SecondMoon_${TAG}_macos_${{ matrix.arch }}.dmg"
           pkg="$bundle/pkg/Second Moon_${version}_${arch}.pkg"
-          [[ ! -f "$pkg" ]] || cp "$pkg" "out/SecondMoon_${version}_macos_${{ matrix.arch }}.pkg"
+          [[ ! -f "$pkg" ]] || cp "$pkg" "out/SecondMoon_${TAG}_macos_${{ matrix.arch }}.pkg"
           gh release upload "$TAG" out/* --clobber
       - name: Remove the temporary keychain
         if: always()
@@ -166,7 +166,7 @@ jobs:
           version=${TAG#v}
           mkdir -p out
           cp "src-tauri/target/release/bundle/nsis/Second Moon_${version}_x64-setup.exe" \
-            "out/SecondMoon_${version}_windows_x64-setup.exe"
+            "out/SecondMoon_${TAG}_windows_x64-setup.exe"
           gh release upload "$TAG" out/* --clobber
 
   linux:
@@ -213,7 +213,7 @@ jobs:
           version=${TAG#v}
           bundle=src-tauri/target/release/bundle
           mkdir -p out
-          name() { echo "out/SecondMoon_${version}_linux_${{ matrix.arch }}$1"; }
+          name() { echo "out/SecondMoon_${TAG}_linux_${{ matrix.arch }}$1"; }
           cp "$bundle"/deb/*.deb "$(name .deb)"
           cp "$bundle"/rpm/*.rpm "$(name .rpm)"
           cp "$bundle"/appimage/*.AppImage "$(name .AppImage)"
@@ -231,11 +231,10 @@ jobs:
           set -euo pipefail
           mkdir assets && cd assets
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'SecondMoon_*'
-          v=${TAG#v}
           for file in macos_arm64.dmg macos_x64.dmg windows_x64-setup.exe \
             linux_x64.deb linux_x64.rpm linux_x64.AppImage \
             linux_arm64.deb linux_arm64.rpm linux_arm64.AppImage; do
-            [[ -f "SecondMoon_${v}_$file" ]] || { echo "Missing SecondMoon_${v}_$file"; exit 1; }
+            [[ -f "SecondMoon_${TAG}_$file" ]] || { echo "Missing SecondMoon_${TAG}_$file"; exit 1; }
           done
           sha256sum SecondMoon_* > SHA256SUMS.txt
           cat SHA256SUMS.txt
